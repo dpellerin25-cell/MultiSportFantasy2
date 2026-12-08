@@ -1,12 +1,10 @@
 {
   "sport": "PGA",
   "league_id": "xa7tza2hmthqz8bo",
-  "league_name": "2026 Test_PGA",
-  "updated_at": "2026-10-13T23:26:04.164570+00:00",
-  "team_count": 9,
-  "missing_owners": [
-    "John"
-  ],
+  "league_name": "2026 Pentagon_Cup_PGA",
+  "updated_at": "2026-12-08T18:38:01.499017+00:00",
+  "team_count": 11,
+  "missing_owners": [],
   "teams": {
     "plyo3at2mtj6q46k": {
       "team_id": "plyo3at2mtj6q46k",
@@ -56,27 +54,50 @@
       "short_name": "Nik",
       "logo_url": "https://fantraximg.com/assets/images/icons/fantasyteams/golf/scene/green_yellow_512.webp"
     },
+    "zcomnpjymvfvmm09": {
+      "team_id": "zcomnpjymvfvmm09",
+      "name": "John",
+      "short_name": "John",
+      "logo_url": "https://fantraximg.com/assets/images/icons/fantasyteams/golf/tee/blue_purple_512.webp"
+    },
     "y4qgi9k9mtj6q46e": {
       "team_id": "y4qgi9k9mtj6q46e",
       "name": "Tucker",
       "short_name": "Tucker",
       "logo_url": "https://fantraximg.com/assets/images/icons/fantasyteams/golf/tee/brown_green_512.webp"
+    },
+    "b012611tmvfvmm3w": {
+      "team_id": "b012611tmvfvmm3w",
+      "name": "Billy",
+      "short_name": "Billy",
+      "logo_url": "https://fantraximg.com/assets/images/icons/fantasyteams/golf/cart/purple_yellow_512.webp"
     }
   },
   "placement_points": [
     100,
-    82,
-    68,
-    56,
-    45,
-    35,
-    26,
-    18,
-    10,
+    83,
+    70,
+    59,
+    49,
+    40,
+    32,
+    24,
+    16,
+    8,
     0
   ],
   "championship_year": 2027,
+  "calendar_mapping_verified": true,
   "standings": [
+    {
+      "rank": "1",
+      "team": "Billy",
+      "team_id": "b012611tmvfvmm3w",
+      "fantasyPoints": "0",
+      "FPtsPerGame": "0",
+      "sc": "0",
+      "pointsBehindLeader": "0"
+    },
     {
       "rank": "1",
       "team": "Brendan",
@@ -84,7 +105,6 @@
       "fantasyPoints": "0",
       "FPtsPerGame": "0",
       "sc": "0",
-      "wwOrder": "9",
       "pointsBehindLeader": "0"
     },
     {
@@ -94,7 +114,6 @@
       "fantasyPoints": "0",
       "FPtsPerGame": "0",
       "sc": "0",
-      "wwOrder": "8",
       "pointsBehindLeader": "0"
     },
     {
@@ -104,7 +123,6 @@
       "fantasyPoints": "0",
       "FPtsPerGame": "0",
       "sc": "0",
-      "wwOrder": "7",
       "pointsBehindLeader": "0"
     },
     {
@@ -114,7 +132,6 @@
       "fantasyPoints": "0",
       "FPtsPerGame": "0",
       "sc": "0",
-      "wwOrder": "6",
       "pointsBehindLeader": "0"
     },
     {
@@ -124,7 +141,6 @@
       "fantasyPoints": "0",
       "FPtsPerGame": "0",
       "sc": "0",
-      "wwOrder": "5",
       "pointsBehindLeader": "0"
     },
     {
@@ -134,7 +150,15 @@
       "fantasyPoints": "0",
       "FPtsPerGame": "0",
       "sc": "0",
-      "wwOrder": "4",
+      "pointsBehindLeader": "0"
+    },
+    {
+      "rank": "1",
+      "team": "John",
+      "team_id": "zcomnpjymvfvmm09",
+      "fantasyPoints": "0",
+      "FPtsPerGame": "0",
+      "sc": "0",
       "pointsBehindLeader": "0"
     },
     {
@@ -144,7 +168,6 @@
       "fantasyPoints": "0",
       "FPtsPerGame": "0",
       "sc": "0",
-      "wwOrder": "3",
       "pointsBehindLeader": "0"
     },
     {
@@ -154,7 +177,6 @@
       "fantasyPoints": "0",
       "FPtsPerGame": "0",
       "sc": "0",
-      "wwOrder": "2",
       "pointsBehindLeader": "0"
     },
     {
@@ -164,7 +186,6 @@
       "fantasyPoints": "0",
       "FPtsPerGame": "0",
       "sc": "0",
-      "wwOrder": "1",
       "pointsBehindLeader": "0"
     }
   ]
