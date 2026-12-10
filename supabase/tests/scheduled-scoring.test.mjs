@@ -23,7 +23,15 @@ try{
  }
  await assert.rejects(()=>approveSource(db,{...specFor('MLB'),lineup_attribution_verified:false}));
  await enqueue(db);const num=await one('select count(*)::int from scoring.jobs');await enqueue(db);assert.equal(await one('select count(*)::int from scoring.jobs'),num);
+ // Exercise the due-job filter independently of the date this test is run.
+ // PGA's real Tuesday deadline is asserted separately below.
+ await db.exec('begin');
+ await q("update scoring.jobs set due_at=clock_timestamp()-interval '1 day'");
+ await q("update scoring.jobs j set due_at=clock_timestamp()+interval '1 day' from scoring.sources src join scoring.seasons s on s.id=src.season_id where j.source_id=src.id and s.sport='PGA'");
  const jobs=await jobsDue(db);assert.equal(jobs.length,16);assert.ok(jobs.every(j=>j.sport!=='PGA'));
+ await q("update scoring.jobs set due_at=clock_timestamp()-interval '1 day'");
+ const allDue=await jobsDue(db);assert.equal(allDue.length,18);assert.equal(allDue.filter(j=>j.sport==='PGA').length,2);
+ await db.exec('rollback');
  const j=jobs.find(j=>j.sport==='MLB'&&j.owner==='Doug'&&new Date(j.start_date).toISOString().startsWith('2026-10-29'));
  const first=await saveCapture(db,j,capture(j));assert.equal(first.status,'pending');const retry=await saveCapture(db,j,capture(j));assert.equal(retry.result_id,first.result_id);assert.ok(retry.unchanged);
  await counts(j.owner_id,'2026-10-30',80);assert.equal((await saveCapture(db,j,capture(j))).status,'eligible');
@@ -53,8 +61,8 @@ try{
  await db.exec(timingMigration);await db.exec(timingMigration);
  assert.equal(new Date(await one('select due_at from scoring.jobs where id=$1',[pga.id])).toISOString(),'2026-11-03T06:00:00.000Z');
  const p=await saveCapture(db,pga,capture(pga));await counts(pga.owner_id,'2026-10-29',81);await counts(pga.owner_id,'2026-11-01',80);
- assert.equal((await one("select scoring.evaluate($1,'2026-11-03T13:00:00Z')",[p.result_id])).status,'eligible');
- await counts(pga.owner_id,'2026-11-01',81,1);assert.equal((await one("select scoring.evaluate($1,'2026-11-03T13:00:00Z')",[p.result_id])).adjusted_total,-3);
+ assert.equal((await one("select scoring.evaluate($1,clock_timestamp())",[p.result_id])).status,'eligible');
+ await counts(pga.owner_id,'2026-11-01',81,1);assert.equal((await one("select scoring.evaluate($1,clock_timestamp())",[p.result_id])).adjusted_total,-3);
  // Test data never leaks, even if someone enables publish on its source.
  await db.exec('update scoring.sources set publish=true');await db.exec('set role anon');assert.equal((await one("select public.player_scoring_totals('MLB',2027,'Doug')")).available,false);await assert.rejects(()=>q('select * from scoring.results'),/permission denied/);await db.exec('reset role');
  // Synthetic future championship rows verify separate public scope; pending until due.

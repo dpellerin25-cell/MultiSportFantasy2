@@ -513,15 +513,41 @@
     "title": "12. Items to Finalize Before the Inaugural Season",
     "blocks": [
       {
+        "kind": "heading",
+        "text": "Waiver Rules"
+      },
+      {
         "kind": "list",
         "items": [
-          "Final league membership",
-          "80-player roster maximum and 10-round annual draft",
-          "final starting-lineup sizes, particularly PGA",
-          "exact PGA opening event",
-          "MLB and Premier League waiver rules",
-          "final individual-sport Fantrax scoring settings",
-          "whether everyone accepts the late-May/early-June annual draft with retroactive MLB/PGA scoring and pre-NBA-Draft prospect selection"
+          "PGA: No",
+          "EPL: No",
+          "MLB: Maybe (could devalue yearly draft)",
+          "NFL: Maybe",
+          "NBA: Maybe"
+        ]
+      },
+      {
+        "kind": "heading",
+        "text": "Sport Specific Fantasy Structure"
+      },
+      {
+        "kind": "list",
+        "items": [
+          "Each sport can be run differently, right now we have it set as all sports are season long points accumulation, but I worry that will lessen interest in the league over time",
+          {
+            "text": "Here are the options we can pursue in each individual sport:",
+            "children": [
+              "Season Long points accumulation",
+              "Season Long points accumulation with playoffs at the end (top 4 with 2 weeks for each round?)",
+              {
+                "text": "Weekly matchups with bye weeks given odd numbered teams",
+                "children": [
+                  "Can either have it end like premier league table, or add playoffs at end"
+                ]
+              }
+            ]
+          },
+          "It’s important to note, any league that uses weekly schedules/playoffs will still calculate “Dominance” the same way (Total points scored on the season including playoffs compared to the rest of the league)"
         ]
       }
     ]
