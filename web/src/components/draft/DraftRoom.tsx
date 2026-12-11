@@ -517,9 +517,11 @@ function AuthenticatedRoom({
                   </p>
                   {sport === "Prospects" ? <p className="mt-2 rounded-lg bg-amber-50 p-2 text-xs text-amber-900">Approved startup prospects · Alphabetical order · Each selection uses one draft pick and one roster-cap slot.</p> : rankingSnapshot ? (
                     <p className="mt-2 rounded-lg bg-blue-50 p-2 text-xs text-blue-900">
-                      Fixed rankings · {rankingSnapshot}. Ranked players first,
+                      Fixed rankings · {rankingSnapshot === "fantrax-20261210" ? "2026-12-10" : rankingSnapshot}. Ranked players first,
                       unranked players last.
-                      {sport === "PGA"
+                      {rankingSnapshot === "fantrax-20261210"
+                        ? (sport === "MLB" ? " Fantrax projected-season order." : sport === "PGA" ? " Fantrax 2026 YTD order." : sport ? " Fantrax 2026–27 regular-season/YTD order." : " Fantrax order within each sport; All sorts by sport rank, then sport. MLB uses projections; other sports use YTD totals.")
+                        : sport === "PGA"
                         ? " PGA uses 2026 earnings."
                         : sport === "EPL"
                           ? " EPL uses 2026/27 FPL ranks."
