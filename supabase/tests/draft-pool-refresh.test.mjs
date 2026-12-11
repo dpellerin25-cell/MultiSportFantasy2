@@ -1,0 +1,66 @@
+import {PGlite} from '@electric-sql/pglite';
+import {readFile,readdir} from 'node:fs/promises';
+import assert from 'node:assert/strict';
+import {refreshDraftPool} from './draft-pool-refresh.mjs';
+import {attachProspects} from './startup-prospect-attachment.mjs';
+import {LEAGUES} from './fantrax-connections.mjs';
+const db=await PGlite.create(),q=async(s,p=[]) => (await db.query(s,p)).rows;
+try{
+ await db.exec("create role anon;create role authenticated;create schema auth;create table auth.users(id uuid primary key);create function auth.uid() returns uuid language sql as $$select null::uuid$$;");
+ const dir=new URL('../migrations/',import.meta.url);
+ for(const f of (await readdir(dir)).filter(f=>f.endsWith('.sql')).sort())await db.exec(await readFile(new URL(f,dir),'utf8'));
+ const makeImport=async(letter,date,{conflict=false}={})=>{
+  const meta={validator:'fantrax-export-v1',total_players:1000,completed_at:date,sports:Object.fromEntries(Object.entries(LEAGUES).map(([s,l])=>[s,{total:200,league_id:l}]))};
+  const id=(await q('insert into draft.player_pool_imports(checksum,schema_version,metadata) values($1,1,$2) returning id',[letter.repeat(64),JSON.stringify(meta)]))[0].id;
+  await q(`insert into draft.players(sport,name) select s::draft.sport,'Refresh '||$1||' '||s||' '||n from unnest(array['NFL','MLB','NBA','EPL','PGA']) s cross join generate_series(1,200)n`,[letter]);
+  if(conflict)await q("update draft.players set name='Jeremiah Smith' where id=(select id from draft.players where sport='NFL' and name like $1 limit 1)",['Refresh '+letter+'%']);
+  await q("insert into draft.player_source_ids(player_id,provider,league_id,external_player_id) select id,'fixture',sport::text,id::text from draft.players where not exists(select 1 from draft.player_source_ids s where s.player_id=draft.players.id)");
+  await q("insert into draft.player_pool_entries select $1,p.id,s.id,p.sport,p.name,null,null,'free_agent' from draft.players p join draft.player_source_ids s on s.player_id=p.id where p.name like $2 or ($3 and p.name='Jeremiah Smith' and not exists(select 1 from draft.prospect_catalog c where c.player_id=p.id))",[id,'Refresh '+letter+'%',conflict]);
+  if(letter==='b'){
+   await q("delete from draft.player_pool_entries where import_id=$1 and player_id=(select player_id from draft.player_pool_entries where import_id=$1 and sport='NFL' limit 1)",[id]);
+   await q("insert into draft.player_pool_entries select $1,p.player_id,p.source_id,p.sport,p.name||' corrected',p.position,p.professional_team,p.availability from draft.player_pool_entries p where p.sport='NFL' and p.name like 'Refresh a%' limit 1",[id]);
+  }
+  await q("update draft.player_pool_imports set status='ready',completed_at=now() where id=$1",[id]);return id;
+ };
+ const old=await makeImport('a','2026-11-01T00:00:00Z'),fresh=await makeImport('b','2026-12-01T00:00:00Z');
+ const id=(await q("insert into draft.drafts(name,kind,championship_year,rounds,participant_count,import_id,pick_duration_seconds) values('Refresh fixture','startup',2027,80,2,$1,60) returning id",[old]))[0].id;
+ await q("insert into draft.draft_participants select $1,id,row_number() over(order by slug) from draft.owners where slug in ('doug','brendan')",[id]);
+ await q("insert into draft.draft_pool_players(draft_id,import_id,player_id,sport,name,position,professional_team,availability,eligible) select $1,import_id,player_id,sport,name,position,professional_team,availability,true from draft.player_pool_entries where import_id=$2",[id,old]);
+ const a=await attachProspects(db,id);await attachProspects(db,id,{approval:a.approval_hash});
+ const snapshot=async()=>({d:await q('select * from draft.drafts where id=$1',[id]),pool:await q('select * from draft.draft_pool_players where draft_id=$1 order by player_id',[id]),events:await q('select * from draft.draft_events where draft_id=$1 order by id',[id])});
+ const before=await snapshot(),p=await refreshDraftPool(db,id,fresh);
+ assert.equal(p.prospects_preserved,89);assert.equal(p.counts.added,999);assert.equal(p.counts.removed,999);assert.equal(p.counts.changed,1);assert.deepEqual(await snapshot(),before);
+ await assert.rejects(()=>refreshDraftPool(db,id,fresh,{approval:'0'.repeat(64)}),/stale/);
+ await q('update draft.drafts set pick_duration_seconds=61 where id=$1',[id]);
+ await assert.rejects(()=>refreshDraftPool(db,id,fresh,{approval:p.approval_hash}),/stale/);
+ await q('update draft.drafts set pick_duration_seconds=60 where id=$1',[id]);
+ console.log('PASS read-only preview, full changes and stale setting/hash rejection');
+ const conflict=await makeImport('c','2026-12-02T00:00:00Z',{conflict:true});
+ const blocked=await refreshDraftPool(db,id,conflict);assert.equal(blocked.can_apply,false);assert.equal(blocked.conflicts.length,1);
+ await assert.rejects(()=>refreshDraftPool(db,id,conflict,{approval:blocked.approval_hash}),/identity conflicts/);
+ assert.deepEqual(await snapshot(),before);
+ await db.exec("alter table draft.draft_events add constraint reject_refresh check(event_type<>'admin_pool_refresh') not valid");
+ await assert.rejects(()=>refreshDraftPool(db,id,fresh,{approval:p.approval_hash}),/reject_refresh/);
+ assert.deepEqual(await snapshot(),before);
+ await db.exec('alter table draft.draft_events drop constraint reject_refresh');
+ console.log('PASS prospect conflicts and injected audit failure leave all draft state unchanged');
+ await refreshDraftPool(db,id,fresh,{approval:p.approval_hash});
+ const after=await snapshot();assert.equal(after.d[0].import_id,fresh);
+ assert.deepEqual(after.pool.filter(p=>p.prospect_catalog_id),before.pool.filter(p=>p.prospect_catalog_id));
+ const strip=({import_id,revision,...d})=>d;assert.deepEqual(strip(after.d[0]),strip(before.d[0]));
+ assert.equal(Number(after.d[0].revision),Number(before.d[0].revision)+1);
+ assert.deepEqual(after.pool.filter(p=>!p.prospect_catalog_id).map(p=>p.player_id),(await q('select player_id from draft.player_pool_entries where import_id=$1 order by player_id',[fresh])).map(p=>p.player_id));
+ assert.equal((await refreshDraftPool(db,id,fresh,{approval:p.approval_hash})).already_applied,true);
+ assert.deepEqual(await snapshot(),after);
+ await assert.rejects(()=>refreshDraftPool(db,id,old),/older/);
+ console.log('PASS replacement, 89 unchanged prospects, settings preserved, audit/revision and exact retry');
+ await q("update draft.season_settings set owner_slugs=array['brendan','doug'],placement_points=array[100,0] where championship_year=2027");
+ await q("update draft.drafts set status='running' where id=$1",[id]);
+ await assert.rejects(()=>refreshDraftPool(db,id,fresh),/unstarted/);
+ assert.equal((await refreshDraftPool(db,id,fresh,{approval:p.approval_hash})).already_applied,true);
+ await q("update draft.drafts set status='setup' where id=$1",[id]);
+ await q('insert into draft.draft_picks(draft_id,round,pick_in_round,overall_pick_number,original_owner_id,current_owner_id) select draft_id,1,1,1,owner_id,owner_id from draft.draft_participants where draft_id=$1 and order_position=1',[id]);
+ await assert.rejects(()=>refreshDraftPool(db,id,fresh),/pick slots/);
+ await db.exec('set role authenticated');await assert.rejects(()=>refreshDraftPool(db,id,fresh,{approval:p.approval_hash}),/permission denied|Draft not found/);await db.exec('reset role');
+ console.log('PASS started/pick-slot refusal, receipt lookup after start and owner write denial. No hosted services contacted.');
+}finally{await db.close();}
