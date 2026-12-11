@@ -3,3 +3,8 @@
 *.dump
 *.backup-key
 backup-work/
+
+# Local credentials and generated Python files
+web/.env.local
+__pycache__/
+*.py[cod]
