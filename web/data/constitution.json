@@ -540,7 +540,7 @@
               "Season Long points accumulation",
               "Season Long points accumulation with playoffs at the end (top 4 with 2 weeks for each round?)",
               {
-                "text": "Weekly matchups with bye weeks given odd numbered teams",
+                "text": "Weekly matchups (with the league median operating as the opponent for “bye week” team)",
                 "children": [
                   "Can either have it end like premier league table, or add playoffs at end"
                 ]
