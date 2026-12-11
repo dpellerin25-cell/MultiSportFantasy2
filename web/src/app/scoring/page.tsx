@@ -4,6 +4,11 @@ import constitution from "../../../data/constitution.json";
 
 export const metadata = {title: "League Constitution | Multi-Sport Fantasy League"};
 
+type ListItem = string | {text: string; children?: ListItem[]};
+function ConstitutionList({items}: {items: ListItem[]}) {
+  return <ul className="list-disc space-y-2 pl-6">{items.map((item, i) => <li key={i}>{typeof item === 'string' ? item : <>{item.text}{item.children && <ConstitutionList items={item.children}/>}</>}</li>)}</ul>;
+}
+
 export default function ConstitutionPage() {
   return (
     <main className="min-h-screen bg-blue-50 px-4 py-6 text-slate-900 sm:p-8">
@@ -26,8 +31,8 @@ export default function ConstitutionPage() {
                 <h2 id={`${section.id}-title`} className="mb-4 text-xl font-bold text-blue-950 sm:text-2xl">{section.title}</h2>
                 <div className="space-y-4 leading-7 text-slate-700">
                   {section.blocks.map((block, index) => {
-                    if ("items" in block) return <ul key={index} className="list-disc space-y-2 pl-6">{block.items.map((item, i) => <li key={i}>{item}</li>)}</ul>;
-                    if (block.kind === "table" && block.rows) return (
+                    if ("items" in block && block.items) return <ConstitutionList key={index} items={block.items}/>;
+                    if (block.kind === "table" && "rows" in block && block.rows) return (
                       <div key={index} className="overflow-x-auto rounded-lg border border-blue-100">
                         <table className="w-full text-left text-sm">
                           <caption className="sr-only">{section.title} reference table</caption>

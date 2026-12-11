@@ -1,74 +1,74 @@
 {
   "sport": "PGA",
-  "league_id": "xa7tza2hmthqz8bo",
-  "fetch_started_at": "2026-12-06T15:32:57.954289+00:00",
-  "updated_at": "2026-12-06T15:32:59.092309+00:00",
+  "league_id": "jlymb8f7mx5ivn1h",
+  "fetch_started_at": "2026-12-10T22:27:06.002896+00:00",
+  "updated_at": "2026-12-10T22:27:06.530138+00:00",
   "team_count": 11,
   "total_players": 0,
   "rosters": [
     {
-      "owner": "Chris",
-      "team_id": "plyo3at2mtj6q46k",
+      "owner": "Tucker",
+      "team_id": "twy7jzrwmx5ivn2q",
       "player_count": 0,
       "players": []
     },
     {
       "owner": "Ryan",
-      "team_id": "w3mbfb09mtj6q46k",
-      "player_count": 0,
-      "players": []
-    },
-    {
-      "owner": "Jack",
-      "team_id": "tsbwv11smtj6q46j",
-      "player_count": 0,
-      "players": []
-    },
-    {
-      "owner": "Brendan",
-      "team_id": "427i3hphmtj6q46k",
-      "player_count": 0,
-      "players": []
-    },
-    {
-      "owner": "Hatch",
-      "team_id": "flahplbgmtj6q46k",
-      "player_count": 0,
-      "players": []
-    },
-    {
-      "owner": "Jacob",
-      "team_id": "9099fo49mtj6q46j",
-      "player_count": 0,
-      "players": []
-    },
-    {
-      "owner": "Doug",
-      "team_id": "trhdyd34mthqz8ng",
+      "team_id": "rgtkzqp3mx5ivn2o",
       "player_count": 0,
       "players": []
     },
     {
       "owner": "Nik",
-      "team_id": "ojnvnzywmtj6q46k",
+      "team_id": "rhs1hhrimx5ivn2q",
       "player_count": 0,
       "players": []
     },
     {
       "owner": "John",
-      "team_id": "zcomnpjymvfvmm09",
+      "team_id": "6yppj8m2mx5ivn2q",
       "player_count": 0,
       "players": []
     },
     {
-      "owner": "Tucker",
-      "team_id": "y4qgi9k9mtj6q46e",
+      "owner": "Jacob",
+      "team_id": "poi1t95dmx5ivn2p",
+      "player_count": 0,
+      "players": []
+    },
+    {
+      "owner": "Jack",
+      "team_id": "xc7yk4efmx5ivn2o",
+      "player_count": 0,
+      "players": []
+    },
+    {
+      "owner": "Hatch",
+      "team_id": "7wjh3433mx5ivn2p",
+      "player_count": 0,
+      "players": []
+    },
+    {
+      "owner": "Doug",
+      "team_id": "qsv077qqmx5ivn2p",
+      "player_count": 0,
+      "players": []
+    },
+    {
+      "owner": "Brendan",
+      "team_id": "0z7uo7akmx5ivn2p",
+      "player_count": 0,
+      "players": []
+    },
+    {
+      "owner": "Chris",
+      "team_id": "k2z7p4symx5ivn2o",
       "player_count": 0,
       "players": []
     },
     {
       "owner": "Billy",
-      "team_id": "b012611tmvfvmm3w",
+      "team_id": "57nfhp0emx5ivn2q",
       "player_count": 0,
       "players": []
     }
