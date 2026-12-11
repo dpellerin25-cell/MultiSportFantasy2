@@ -1,0 +1,2 @@
+# Preserve exact source bytes used by the migration's SHA-256 provenance.
+*.csv -text
