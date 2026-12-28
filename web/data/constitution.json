@@ -49,7 +49,7 @@
       },
       {
         "kind": "paragraph",
-        "text": "NFL \u2022 NBA \u2022 MLB \u2022 Premier League \u2022 PGA"
+        "text": "NFL • NBA • MLB • Premier League • PGA"
       },
       {
         "kind": "paragraph",
@@ -57,7 +57,7 @@
       },
       {
         "kind": "paragraph",
-        "text": "There are no fantasy playoffs. Each sport is a season-long points competition, with final regular-season standings determining that sport's contribution to the Pentagon Cup."
+        "text": "PGA uses season-long fantasy points. The Premier League, MLB, NBA and NFL use weekly head-to-head matchups. MLB, NBA and NFL champions are decided in the playoffs. Section 12 explains each sport’s format."
       },
       {
         "kind": "heading",
@@ -84,15 +84,15 @@
           ],
           [
             "Premier League",
-            "2027\u201328"
+            "2027–28"
           ],
           [
             "NFL",
-            "2027\u201328"
+            "2027–28"
           ],
           [
             "NBA",
-            "2027\u201328"
+            "2027–28"
           ]
         ]
       },
@@ -120,7 +120,7 @@
     "blocks": [
       {
         "kind": "paragraph",
-        "text": "All five sports will use a Best Ball format. Each sport begins and ends with its respective regular season."
+        "text": "All five sports use Best Ball to determine starting lineups. Each sport follows the competition format in Section 12."
       },
       {
         "kind": "table",
@@ -133,39 +133,39 @@
           ],
           [
             "NFL",
-            "September\u2013January",
-            "Yes",
+            "September–January",
+            "Yes ($100 per season)",
             "QB, 2 RB, 2 WR, TE, 2 FLEX, SF"
           ],
           [
             "NBA",
-            "October\u2013April",
-            "Yes",
+            "October–April",
+            "No",
             "2 G, 2 F/C, 4 FLEX"
           ],
           [
             "MLB",
-            "March\u2013October",
-            "TBD; currently leaning No",
+            "March–October",
+            "No",
             "4 IF, 3 OF, 2 FLEX, 5 P"
           ],
           [
             "PGA",
-            "January\u2013August",
+            "January–August",
             "No",
             "6 Golfers"
           ],
           [
             "Premier League",
-            "August\u2013May",
-            "TBD; currently leaning No",
+            "August–May",
+            "No",
             "GK, 3 D, 3 M, 2 F, 2 FLEX"
           ]
         ]
       },
       {
         "kind": "paragraph",
-        "text": "For PGA, the season will conclude with the Tour Championship. The exact opening tournament remains to be determined."
+        "text": "The 2027 PGA season opens with the WM Phoenix Open on February 11 and concludes with the TOUR Championship."
       },
       {
         "kind": "paragraph",
@@ -257,6 +257,14 @@
       },
       {
         "kind": "paragraph",
+        "text": "The startup draft begins Friday, January 1, 2027, at noon EST. Each pick starts with a one-minute time limit. The Commissioner may shorten the timer as the draft progresses and pause for breaks as needed."
+      },
+      {
+        "kind": "paragraph",
+        "text": "Owners should join the league’s Discord voice channels during the draft for announcements and coordination. Allow five to six hours and keep the rest of the day open in case the draft runs longer."
+      },
+      {
+        "kind": "paragraph",
         "text": "Players from all five sports will be available in a single combined draft pool. Draft results will be permanently recorded on the website, after which owners' initial rosters will be established in the appropriate Fantrax leagues."
       },
       {
@@ -311,11 +319,11 @@
       },
       {
         "kind": "heading",
-        "text": "MLB and PGA Retroactive Scoring"
+        "text": "Scoring for PGA and MLB players selected in the annual draft"
       },
       {
         "kind": "paragraph",
-        "text": "Because the upcoming PGA and MLB seasons will already be underway when the annual draft occurs, newly drafted players will receive credit for all points they have accumulated during that Pentagon Cup season prior to being drafted."
+        "text": "PGA scoring is retroactive. An owner who drafts a golfer receives credit for that golfer’s fantasy points from the start of the current Pentagon Cup season, including tournaments played before the annual draft."
       },
       {
         "kind": "paragraph",
@@ -323,7 +331,7 @@
       },
       {
         "kind": "paragraph",
-        "text": "The same principle applies to MLB. If an unrostered player has an exceptional start to the season and is subsequently selected in the annual draft, his previously accumulated points from that season will count toward his new owner's Pentagon Cup score."
+        "text": "MLB scoring begins when the owner drafts the player. Points earned before the draft do not count toward the new owner’s total, and earlier weekly matchup results stand."
       }
     ]
   },
@@ -341,7 +349,7 @@
       },
       {
         "kind": "paragraph",
-        "text": "At the conclusion of each sport's regular season, the final standings and each team's relative performance will determine the Pentagon Cup points awarded for that sport."
+        "text": "Each sport’s final standings determine placement points. For MLB, NBA and NFL, final placement includes playoff results. Dominance uses fantasy points scored over the full season, including playoffs where applicable."
       }
     ]
   },
@@ -355,7 +363,7 @@
       },
       {
         "kind": "paragraph",
-        "text": "A team that narrowly wins a sport should receive less credit than a team that wins its sport by an overwhelming margin. Likewise, exceptionally poor seasons can negatively affect an owner's overall Pentagon Cup standing."
+        "text": "Placement points reward a team’s final finish. The Dominance adjustment compares its total fantasy points for the season, including playoffs, with the totals of all teams in that sport. Weekly wins, losses and playoff seeding do not enter the Dominance formula."
       },
       {
         "kind": "heading",
@@ -363,7 +371,7 @@
       },
       {
         "kind": "equation",
-        "text": "Sport Score = Placement Points + (10 \u00d7 Z)"
+        "text": "Sport Score = Placement Points + (10 × Z)"
       },
       {
         "kind": "paragraph",
@@ -371,7 +379,7 @@
       },
       {
         "kind": "equation",
-        "text": "Z = (Team Points \u2212 League Average) / Standard Deviation of League Points"
+        "text": "Z = (Team Points − League Average) / Standard Deviation of League Points"
       },
       {
         "kind": "paragraph",
@@ -432,6 +440,10 @@
       },
       {
         "kind": "paragraph",
+        "text": "For example, suppose the NFL’s No. 1 seed leads the league in total fantasy points through Week 17 but loses the championship game. That team finishes second and earns 83 placement points, plus the Dominance adjustment for its league-leading point total."
+      },
+      {
+        "kind": "paragraph",
         "text": "There is no cap or floor on the dominance adjustment."
       },
       {
@@ -440,7 +452,7 @@
       },
       {
         "kind": "equation",
-        "text": "100 + (10 \u00d7 2.4) = 124"
+        "text": "100 + (10 × 2.4) = 124"
       },
       {
         "kind": "paragraph",
@@ -448,7 +460,7 @@
       },
       {
         "kind": "equation",
-        "text": "0 + (10 \u00d7 \u22121.7) = \u221217"
+        "text": "0 + (10 × −1.7) = −17"
       },
       {
         "kind": "paragraph",
@@ -488,67 +500,69 @@
     "blocks": [
       {
         "kind": "paragraph",
-        "text": "NFL and NBA: Standard waiver-wire systems will be available during the season."
+        "text": "Only the NFL uses waivers. Each team receives a $100 waiver bidding budget each NFL season."
       },
       {
         "kind": "paragraph",
-        "text": "PGA: No waiver wire. Unrostered golfers will enter the annual player-draft pool."
-      },
-      {
-        "kind": "paragraph",
-        "text": "MLB: To be determined. The current proposal is no in-season waiver wire, with unrostered players and prospects instead becoming eligible for the annual draft."
-      },
-      {
-        "kind": "paragraph",
-        "text": "Premier League: To be determined. The current proposal is no in-season waiver wire, with unrostered players and new transfers instead becoming eligible for the annual draft."
-      },
-      {
-        "kind": "paragraph",
-        "text": "These MLB and Premier League rules should be finalized before the inaugural season."
+        "text": "MLB, NBA, PGA and the Premier League have no in-season waivers. Eligible unrostered players in those sports enter the annual player draft. The league may revisit waiver availability after seeing how each season plays out."
       }
     ]
   },
   {
     "id": "article-12",
-    "title": "12. Items to Finalize Before the Inaugural Season",
+    "title": "12. Sport Formats and Playoffs",
     "blocks": [
       {
         "kind": "heading",
-        "text": "Waiver Rules"
+        "text": "Weekly matchups and the league median"
+      },
+      {
+        "kind": "paragraph",
+        "text": "With 11 teams, the NFL, MLB, NBA and Premier League each have five head-to-head matchups per regular-season week. The remaining team plays against the league median, which is the sixth-highest fantasy score among all 11 teams that week."
+      },
+      {
+        "kind": "paragraph",
+        "text": "The team facing the median earns a win if it scores above the median, a loss if it scores below it and a tie if it equals the median. This rule applies only to the unpaired team during the regular season. Playoff byes advance teams directly to the semifinals."
+      },
+      {
+        "kind": "heading",
+        "text": "PGA"
+      },
+      {
+        "kind": "paragraph",
+        "text": "Fantasy points accumulate throughout the season, similar to the FedEx Cup. The team with the most points after the TOUR Championship wins the PGA title."
+      },
+      {
+        "kind": "heading",
+        "text": "Premier League (EPL)"
+      },
+      {
+        "kind": "paragraph",
+        "text": "Weekly results determine the league table. The team at the top of the final table wins the title. There are no playoffs."
+      },
+      {
+        "kind": "heading",
+        "text": "MLB and NBA"
+      },
+      {
+        "kind": "paragraph",
+        "text": "Each sport uses weekly regular-season matchups followed by a six-team playoff."
       },
       {
         "kind": "list",
         "items": [
-          "PGA: No",
-          "EPL: No",
-          "MLB: Maybe (could devalue yearly draft)",
-          "NFL: Maybe",
-          "NBA: Maybe"
+          "The top two seeds receive first-round byes.",
+          "The first round lasts one week. No. 3 plays No. 6, and No. 4 plays No. 5.",
+          "The semifinals last two weeks. The championship matchup also lasts two weeks."
         ]
       },
       {
         "kind": "heading",
-        "text": "Sport Specific Fantasy Structure"
+        "text": "NFL"
       },
       {
-        "kind": "list",
-        "items": [
-          "Each sport can be run differently, right now we have it set as all sports are season long points accumulation, but I worry that will lessen interest in the league over time",
-          {
-            "text": "Here are the options we can pursue in each individual sport:",
-            "children": [
-              "Season Long points accumulation",
-              "Season Long points accumulation with playoffs at the end (top 4 with 2 weeks for each round?)",
-              {
-                "text": "Weekly matchups (with the league median operating as the opponent for “bye week” team)",
-                "children": [
-                  "Can either have it end like premier league table, or add playoffs at end"
-                ]
-              }
-            ]
-          },
-          "It’s important to note, any league that uses weekly schedules/playoffs will still calculate “Dominance” the same way (Total points scored on the season including playoffs compared to the rest of the league)"
-        ]
+        "kind": "paragraph",
+        "text": "Weekly regular-season matchups lead to a six-team playoff. The top two seeds receive first-round byes. Each playoff round lasts one week, with the championship in Week 17. Week 18 is excluded."
       }
     ]
   }
