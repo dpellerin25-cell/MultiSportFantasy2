@@ -21,13 +21,17 @@ reports the existing five-second job and draft.live_updates. Do not add a second
    Up to 500 players can be queued. Other owners, including the commissioner,
    cannot view this list through the site. Refresh the queue after editing in
    another tab. Drafted players disappear from the available queue.
-2. The commissioner opens **Commissioner · Autodraft**, selects the owner,
-   checks **Enable autodraft**, sets targets totaling 80, and saves. Repeat
+2. With migration `202612300003_owner_autodraft.sql`, each owner can choose
+   **Turn on autodraft**, then edit the five targets and **Save my sport targets**.
+   The commissioner can also open **Commissioner · Autodraft**, select the owner,
+   check **Enable autodraft**, set targets totaling 80, and save. Repeat
    only for absent owners. All teams start in manual mode. Fantrax rankings
    must already be attached. Saving a queue alone never enables automatic picks.
-3. The worker selects on its next check while running, without waiting for
+3. For enabled owners the worker selects on its next check while running, without waiting for
    the 60-second deadline. No owner browser needs to remain open. A pause
    stops automatic turns. Pause before making time-sensitive changes.
+   When a manual startup turn expires, the same selection policy applies once,
+   using saved targets or defaults. The next turn remains manual.
 4. An owner can choose **Resume manual drafting**. The commissioner can
    also uncheck the box and save. This leaves completed picks in place.
    If a pick has already committed, use the usual pause and undo procedure.

@@ -261,6 +261,26 @@
       },
       {
         "kind": "paragraph",
+        "text": "Autodraft is optional. Each owner can turn it on or off for their own team. The Commissioner may also change an owner’s draft mode. While autodraft is on, the system selects a player on each turn without waiting for the timer to expire. Owners can resume manual drafting at any time. Automatic picks stop during Commissioner pauses."
+      },
+      {
+        "kind": "paragraph",
+        "text": "If a manual owner’s timer expires, the system makes one automatic selection instead of skipping the pick. The owner’s next turn remains manual unless the owner or Commissioner enables autodraft. The draft board marks all automatic selections as Auto."
+      },
+      {
+        "kind": "paragraph",
+        "text": "Each owner may keep a private queue of up to 500 players. All automatic selections, including expired turns, follow the queue in order, subject to availability and starting lineup protection. Only explicitly queued prospects can be selected automatically. If no suitable queued player remains, the system uses sport targets, roster needs and player rankings."
+      },
+      {
+        "kind": "paragraph",
+        "text": "With autodraft on, owners may customize their sport targets to total 80 players. The defaults are 16 NFL, 23 MLB, 14 NBA, 17 EPL and 10 PGA. Saved targets also apply to expired turns after an owner returns to manual drafting. Queue preferences and starting lineup needs may override these targets."
+      },
+      {
+        "kind": "paragraph",
+        "text": "Starting lineup protection applies to every automatic pick. The system reserves remaining turns for open starting positions across all five sports, including FLEX and Superflex. Each player can fill only one position. Prospects do not count as starters. When every remaining turn is needed, the system passes over queued players who cannot fill a need. It fills as many positions as available players and remaining turns allow. Manual picks remain unrestricted by sport targets and lineup protection."
+      },
+      {
+        "kind": "paragraph",
         "text": "Owners should join the league’s Discord voice channels during the draft for announcements and coordination. Allow five to six hours and keep the rest of the day open in case the draft runs longer."
       },
       {
