@@ -524,7 +524,7 @@ function AuthenticatedRoom({
                     ? "Your turn · Automatic pick pending"
                     : "Your turn — choose a player"
                   : state.status === "running" && seconds === 0
-                    ? "Deadline reached — waiting for the league timer"
+                    ? state.kind === "startup" ? "Time expired · Automatic pick pending" : "Deadline reached — waiting for the league timer"
                     : state.status === "paused"
                       ? "Draft paused"
                       : "Selections open only on your turn"}

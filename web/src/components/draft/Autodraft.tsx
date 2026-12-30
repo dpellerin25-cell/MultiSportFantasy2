@@ -94,10 +94,16 @@ export function AutodraftControls({state,client,queue,fresh,refresh}: Props) {
     {state.viewer_owner_id && <>
       <div className="flex flex-wrap items-center gap-3">
         <strong>{mine?.enabled ? "Autodraft on" : "Manual drafting"}</strong>
-        {mine?.enabled && <button className={primary} disabled={disabled}
-          onClick={() => update(mine.owner_id,false,null)}>Resume manual drafting</button>}
+        {mine?.enabled ? <button className={primary} disabled={disabled}
+          onClick={() => update(mine.owner_id,false,null)}>Resume manual drafting</button>
+          : <button className={primary} disabled={disabled}
+            onClick={() => update(state.viewer_owner_id!,true,mine?.targets ?? defaults)}>Turn on autodraft</button>}
         <span className="text-slate-600">Only you can see your queue. Adding players leaves your draft mode unchanged.</span>
       </div>
+      {mine?.enabled ? <Targets personal key={JSON.stringify(mine)} rounds={state.rounds}
+        enabled initial={mine.targets} disabled={disabled}
+        save={(_,goals)=>update(mine.owner_id,true,goals)} />
+        : <p>If time runs out, autodraft makes just that pick. Your next turn stays manual. Turning on autodraft lets it pick on every turn without waiting for the deadline.</p>}
       <details>
         <summary className="cursor-pointer font-semibold text-blue-800">My private queue ({queue.players.length}/500)</summary>
         <p className="my-2">Use + Queue next to a player. Autodraft follows your queue in order, then uses sport targets and rankings. When every remaining pick is needed for starters, it skips bench players and prospects to fill open slots.</p>
@@ -129,20 +135,25 @@ export function AutodraftControls({state,client,queue,fresh,refresh}: Props) {
   </section>;
 }
 
-function Targets({rounds,enabled,initial,disabled,save}: {
+function Targets({rounds,enabled,initial,disabled,save,personal=false}: {
+  personal?:boolean;
   rounds:number; enabled:boolean; initial:Record<string,number>; disabled:boolean;
   save:(on:boolean,goals:Record<string,number>)=>void;
 }) {
   const [goals,setGoals] = useState(initial);
   const [on,setOn] = useState(enabled);
   const total = Object.values(goals).reduce((a,b)=>a+b,0);
-  return <form className="space-y-3" onSubmit={e=>{e.preventDefault();save(on,goals);}}>
-    <label><input type="checkbox" checked={on} onChange={e=>setOn(e.target.checked)} /> Enable autodraft for this owner</label>
+  return <form className="space-y-3" onSubmit={e=>{e.preventDefault();save(on,on ? goals : initial);}}>
+    {personal ? <strong>My sport targets</strong> :
+      <label><input type="checkbox" checked={on} onChange={e=>setOn(e.target.checked)} /> Enable autodraft for this owner</label>}
     <p>Automatic picks run on the next timer check while the draft is running. Queue preferences and starting lineup needs can override sport targets.</p>
+    {on && <>
     <div className="flex flex-wrap gap-3">{Object.entries(goals).map(([sport,value])=>
       <label key={sport}>{sport}<input className="ml-2 w-16 rounded-lg border p-2" type="number" min={0} max={rounds} required
         value={Number.isNaN(value) ? "" : value} onChange={e=>setGoals({...goals,[sport]:e.target.valueAsNumber})}/></label>)}</div>
     <span className="mr-3">Targets total {Number.isNaN(total) ? "—" : total} / {rounds}</span>
-    <button className={primary} disabled={disabled || total!==rounds}>Save owner settings</button>
+    </>}
+    <button className={primary} disabled={disabled || (on && total!==rounds)}
+      >{personal ? "Save my sport targets" : "Save owner settings"}</button>
   </form>;
 }

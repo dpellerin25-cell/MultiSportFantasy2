@@ -1,8 +1,9 @@
 # Real-time revision signals and database timer
 
-For startup drafts with migration `202612280001_startup_autodraft.sql`, the
-same timer also processes enabled owners before the deadline. See
-[Startup autodraft](AUTODRAFT.md). Ordinary manual turns retain the expiry behavior below.
+For startup drafts with migration `202612300003_owner_autodraft.sql`, the
+timer processes enabled owners before the deadline and makes one automatic
+pick for an expired manual turn. See [Startup autodraft](AUTODRAFT.md).
+Other draft types retain the expiry behavior below.
 
 ## Architecture
 
