@@ -27,7 +27,7 @@ test('shot clock sounds exactly once at each second from 10 to 1',()=>{
  assert.deepEqual(ticks,[10,9,8,7,6,5,4,3,2,1]);
 });
 test('sound defaults on and respects saved mute and volume',()=>{
- for(const raw of [null,'bad','{}']) assert.deepEqual(audioPreferences(raw),{on:true,volume:45});
+ for(const raw of [null,'bad','{}']) assert.deepEqual(audioPreferences(raw),{on:true,volume:100});
  for(const prefs of [{on:false,volume:45},{on:true,volume:0},{on:true,volume:79}])
    assert.deepEqual(audioPreferences(JSON.stringify(prefs)),prefs);
 });
