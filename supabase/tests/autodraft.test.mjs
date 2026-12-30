@@ -4,6 +4,7 @@ import {readFile,readdir} from 'node:fs/promises';
 import assert from 'node:assert/strict';
 import {randomUUID as uuid} from 'node:crypto';
 import {attachProspects} from './startup-prospect-attachment.mjs';
+import {proposedLineup,STARTING_SLOTS} from '../../web/src/lib/draft-lineups.ts';
 const db=await PGlite.create(),q=async(s,p=[])=>(await db.query(s,p)).rows;
 try{
  await db.exec("create role anon;create role authenticated;create schema auth;create table auth.users(id uuid primary key);create function auth.uid() returns uuid language sql as $$select nullif(current_setting('request.jwt.claim.sub',true),'')::uuid$$;");
@@ -49,7 +50,9 @@ try{
  const queue=(user,ids=null,v=null)=>rpc(user,'select public.my_draft_queue($1,$2,$3) r',[id,ids,v]);
  const prospect=(await q("select player_id from draft.prospect_catalog where sport='EPL' order by id limit 1"))[0].player_id;
  const first=manual[0][0].id;
- await queue(users[1],[first,prospect,manual[1][12].id],0);
+ const stress=process.argv.includes('--stress');
+ const extra=stress?manual[4].slice(300,700).map(p=>p.id):[];
+ await queue(users[1],[first,prospect,manual[1][12].id,...extra],0);
  await assert.rejects(queue(users[1],[],0),/Queue changed/);
  await assert.rejects(queue(users[1],[first,first],1),/Invalid queue/);
  assert.deepEqual((await queue(admin)).players,[]);
@@ -129,7 +132,21 @@ try{
  assert.equal(board.picks.filter(p=>p.automatic).length,80);
  assert.equal(board.picks.filter(p=>p.selection_id).length,880);
  assert.equal(board.autodraft[0].enabled,true);
- assert.deepEqual(Object.fromEntries((await q("select sport,count(*)::int n from draft.draft_selections where method='automatic' group by sport")).map(r=>[r.sport,r.n])),goals);
+ const roster=board.picks.filter(p=>p.automatic&&!p.is_prospect);
+ const used=new Set();
+ for(const sport of Object.keys(STARTING_SLOTS)){
+  const {slots}=proposedLineup(roster,sport);
+  for(const slot of slots){
+   assert.ok(slot.player,sport+' empty '+slot.label);
+   used.add(slot.player.player_id);
+  }
+  console.log('PASS',sport,slots.length,'starters',slots.map(s=>s.label).join(' '));
+ }
+ assert.equal(used.size,48);
+ const distribution=Object.fromEntries((await q("select sport,count(*)::int n from draft.draft_selections where method='automatic' group by sport")).map(r=>[r.sport,r.n]));
+ console.log('Roster',distribution);
+ if(stress)assert.equal(distribution.PGA,37);
+ else assert.deepEqual(distribution,goals);
  assert.equal((await q("select count(*)::int n from draft.draft_events where event_type='selection' and payload->'selection'->>'method'='automatic'"))[0].n,80);
  const backups=await q('select terminal,completed_rounds from backup.draft_checkpoints where draft_id=$1 order by revision',[id]);
  assert.equal(backups.at(-1).terminal,true);

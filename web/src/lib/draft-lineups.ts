@@ -16,6 +16,7 @@ const bats = [
   "3B",
   "SS",
   "IF",
+  "INF",
   "OF",
   "LF",
   "CF",
@@ -40,13 +41,13 @@ export const STARTING_SLOTS: Record<string, Slot[]> = {
     ...slots(4, "FLEX", basketball),
   ],
   MLB: [
-    ...slots(4, "IF", ["C", "1B", "2B", "3B", "SS", "IF"]),
+    ...slots(4, "IF", ["C", "1B", "2B", "3B", "SS", "IF", "INF"]),
     ...slots(3, "OF", ["OF", "LF", "CF", "RF"]),
     ...slots(2, "FLEX", bats),
     ...slots(5, "P", ["SP", "RP", "P"]),
   ],
   EPL: [
-    ...slots(1, "GK", ["GK"]),
+    ...slots(1, "GK", ["GK", "G"]),
     ...slots(3, "D", ["D", "DF", "DEF"]),
     ...slots(3, "M", ["M", "MF", "MID"]),
     ...slots(2, "F", ["F", "FW", "FWD"]),

@@ -100,7 +100,7 @@ export function AutodraftControls({state,client,queue,fresh,refresh}: Props) {
       </div>
       <details>
         <summary className="cursor-pointer font-semibold text-blue-800">My private queue ({queue.players.length}/500)</summary>
-        <p className="my-2">Use + Queue next to a player. Autodraft takes the first available player, including queued prospects, then uses sport targets, positions and rankings.</p>
+        <p className="my-2">Use + Queue next to a player. Autodraft follows your queue in order, then uses sport targets and rankings. When every remaining pick is needed for starters, it skips bench players and prospects to fill open slots.</p>
         <button className={action} onClick={queue.reload}>Refresh queue</button>
         <ol className="max-h-72 divide-y divide-blue-100 overflow-auto">
           {queue.players.map((p,i) => <li key={p.player_id} className="flex flex-wrap items-center gap-2 py-2">
@@ -138,7 +138,7 @@ function Targets({rounds,enabled,initial,disabled,save}: {
   const total = Object.values(goals).reduce((a,b)=>a+b,0);
   return <form className="space-y-3" onSubmit={e=>{e.preventDefault();save(on,goals);}}>
     <label><input type="checkbox" checked={on} onChange={e=>setOn(e.target.checked)} /> Enable autodraft for this owner</label>
-    <p>Automatic picks run on the next timer check while the draft is running. Targets guide fallback picks. Queue priority can override them.</p>
+    <p>Automatic picks run on the next timer check while the draft is running. Queue preferences and starting lineup needs can override sport targets.</p>
     <div className="flex flex-wrap gap-3">{Object.entries(goals).map(([sport,value])=>
       <label key={sport}>{sport}<input className="ml-2 w-16 rounded-lg border p-2" type="number" min={0} max={rounds} required
         value={Number.isNaN(value) ? "" : value} onChange={e=>setGoals({...goals,[sport]:e.target.valueAsNumber})}/></label>)}</div>
