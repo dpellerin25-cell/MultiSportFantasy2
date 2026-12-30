@@ -35,8 +35,14 @@ reports the existing five-second job and draft.live_updates. Do not add a second
 
 ## Selection policy
 
-The first eligible available queued player wins, including explicitly queued
-prospects. Fallback considers regular players only. The suggested targets
+With migration `202612300002_lineup_protection.sql`, autodraft reserves one
+remaining turn per unfilled starter across 48 slots. While spare picks remain,
+it follows the queue, including explicitly queued prospects. Once every pick is
+needed, it skips queued players who cannot improve starter coverage and looks
+for a useful queued player before falling back to rankings. This does not
+remove skipped names from the queue. Fallback considers regular players only.
+Run `node supabase/tests/autodraft.test.mjs --stress` to exercise a queue
+with 400 extra golfers. The suggested targets
 are NFL 16, MLB 23, NBA 14, EPL 17 and PGA 10. They guide the next pick
 without imposing roster restrictions. Among sports below target, the lowest
 ratio of projected count after the pick to target goes first. Ties use the
@@ -46,9 +52,11 @@ queue overrides them or other sports run out.
 Ranked players take precedence within the sport. The worker favors unfilled
 position groups, then uses sport rank with name and ID for ties. It de-emphasizes
 additional quarterbacks after three, goalkeepers after two and pitchers after ten.
-A multi-position player counts toward one group. These preferences do not
-guarantee a valid lineup. If no candidate exists, pause and review the pool
-or switch to manual drafting.
+Multi-position players can switch slots, but each counts only once. Prospects
+never count as starters. Protection applies only to automatic picks. It uses
+saved positional eligibility, not injury status or playing time. If too few
+turns or eligible players remain, the worker fills as many holes as possible
+and relaxes protection when no available player improves coverage.
 
 **Auto** identifies automatic picks. The immutable selection history stores
 `method = 'automatic'` without a fabricated human actor. Shared draft state,
