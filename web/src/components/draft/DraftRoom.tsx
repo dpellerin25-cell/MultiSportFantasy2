@@ -16,6 +16,7 @@ import {
 } from "@/lib/draft-model";
 
 import DraftViews from "./DraftViews";
+import { useDraftQueue, AutodraftControls } from "./Autodraft";
 import CommissionerControls from "./CommissionerControls";
 
 const config = draftConfig(
@@ -211,6 +212,7 @@ function AuthenticatedRoom({
     [error, setError] = useState(""),
     [connection, setConnection] = useState("Connecting"),
     [fresh, setFresh] = useState(false);
+  const queue = useDraftQueue(client, state);
   const [clock, setClock] = useState(0),
     anchor = useRef({ server: 0, local: 0 });
   const [query, setQuery] = useState(""),
@@ -483,7 +485,9 @@ function AuthenticatedRoom({
               </span>
               <span>
                 {allowed
-                  ? "Your turn — choose a player"
+                  ? state.autodraft?.some(a => a.enabled && a.owner_id === state.viewer_owner_id)
+                    ? "Your turn · Automatic pick pending"
+                    : "Your turn — choose a player"
                   : state.status === "running" && seconds === 0
                     ? "Deadline reached — waiting for the league timer"
                     : state.status === "paused"
@@ -500,6 +504,8 @@ function AuthenticatedRoom({
               {notice}
             </p>
           )}
+          {queue.active && <AutodraftControls state={state} client={client} queue={queue}
+            fresh={fresh && !busy && !pending} refresh={() => refresh.current()} />}
           <div className="grid items-stretch gap-4 xl:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)_minmax(0,1fr)]">
             <DraftViews
               state={state}
@@ -631,6 +637,7 @@ function AuthenticatedRoom({
                               </span>
                             </p>
                           </div>
+                          <div className="flex shrink-0 flex-col gap-1">
                           <button
                             className={button}
                             disabled={!allowed || busy || !!pending}
@@ -645,6 +652,14 @@ function AuthenticatedRoom({
                             Select
                             <span className="sr-only"> {p.player_name}</span>
                           </button>
+                          {queue.active && state.viewer_owner_id && <button
+                            disabled={!fresh || !queue.ready || queue.ids.includes(p.player_id) || queue.ids.length >= 500}
+                            className="min-h-9 rounded-lg bg-blue-50 px-2 text-sm font-semibold text-blue-800 disabled:opacity-50"
+                            onClick={() => queue.save([...queue.ids, p.player_id])}>
+                            {queue.ids.includes(p.player_id) ? "Queued" : "+ Queue"}
+                            <span className="sr-only"> {p.player_name}</span>
+                          </button>}
+                          </div>
                         </li>
                       ))}
                     </ul>

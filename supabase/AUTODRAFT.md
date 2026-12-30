@@ -1,0 +1,57 @@
+# Startup autodraft
+
+## Before enabling
+
+Run `node supabase/tests/autodraft.test.mjs` at the repository root. It builds a
+fresh in-memory database from migrations and the five saved Fantrax exports.
+It simulates 11 owners over 80 rounds, with ten scripted owners and one automatic
+team. The test invokes the database worker directly. It never accesses hosted
+accounts, sends invitations, runs a real scheduler or uploads to R2.
+
+After merging the change, confirm the linked Supabase project and review
+`supabase db push --dry-run`. Apply the reviewed migration with `supabase db push`.
+Deploy the matching website. Until the migration is installed, the site keeps the
+new controls hidden. Verify `node supabase/tests/configure-live.mjs --status`
+reports the existing five-second job and draft.live_updates. Do not add a second job.
+
+## Draft room
+
+1. Each owner signs in and selects **+ Queue** beside available players. Open
+   **My private queue** to move a player to the top, move one place, or remove.
+   Up to 500 players can be queued. Other owners, including the commissioner,
+   cannot view this list through the site. Refresh the queue after editing in
+   another tab. Drafted players disappear from the available queue.
+2. The commissioner opens **Commissioner · Autodraft**, selects the owner,
+   checks **Enable autodraft**, sets targets totaling 80, and saves. Repeat
+   only for absent owners. All teams start in manual mode. Fantrax rankings
+   must already be attached. Saving a queue alone never enables automatic picks.
+3. The worker selects on its next check while running, without waiting for
+   the 60-second deadline. No owner browser needs to remain open. A pause
+   stops automatic turns. Pause before making time-sensitive changes.
+4. An owner can choose **Resume manual drafting**. The commissioner can
+   also uncheck the box and save. This leaves completed picks in place.
+   If a pick has already committed, use the usual pause and undo procedure.
+   Disable autodraft before resuming if you want to avoid repeating that pick.
+
+## Selection policy
+
+The first eligible available queued player wins, including explicitly queued
+prospects. Fallback considers regular players only. The suggested targets
+are NFL 16, MLB 23, NBA 14, EPL 17 and PGA 10. They guide the next pick
+without imposing roster restrictions. Among sports below target, the lowest
+ratio of projected count after the pick to target goes first. Ties use the
+sport code. Exhausted sports are skipped. Targets can be exceeded if the
+queue overrides them or other sports run out.
+
+Ranked players take precedence within the sport. The worker favors unfilled
+position groups, then uses sport rank with name and ID for ties. It de-emphasizes
+additional quarterbacks after three, goalkeepers after two and pitchers after ten.
+A multi-position player counts toward one group. These preferences do not
+guarantee a valid lineup. If no candidate exists, pause and review the pool
+or switch to manual drafting.
+
+**Auto** identifies automatic picks. The immutable selection history stores
+`method = 'automatic'` without a fabricated human actor. Shared draft state,
+history and per-round checkpoints do not include private queue contents.
+The existing full database backup should be handled as sensitive data.
+Verify hosted uploads independently after deployment.
