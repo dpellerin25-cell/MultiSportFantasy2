@@ -13,7 +13,7 @@ const defaults: Record<string, number> = { NFL: 16, MLB: 23, NBA: 14, EPL: 17, P
 const action = "rounded-lg bg-blue-50 px-3 py-2 font-semibold text-blue-900 disabled:opacity-40";
 const primary = "rounded-lg bg-blue-800 px-4 py-2 font-semibold text-white disabled:opacity-40";
 
-export function useDraftQueue(client: SupabaseClient, state: DraftState | null) {
+export function useDraftQueue(client: SupabaseClient, state: DraftState | null, refresh: number) {
   const active = state?.kind === "startup" && !!state.autodraft && ["setup","running","paused"].includes(state.status);
   const target = state?.draft_id, owner = state?.viewer_owner_id;
   const [snapshot, setSnapshot] = useState<(Queue & { draft: string }) | null>(null);
@@ -37,7 +37,7 @@ export function useDraftQueue(client: SupabaseClient, state: DraftState | null) 
     }
     void load();
     return () => { cancelled = true; };
-  }, [active, client, target, owner, state?.revision, reload]);
+  }, [active, client, target, owner, state?.queue_version, refresh, reload]);
 
   async function save(ids: string[]) {
     if (!current || busy) return;

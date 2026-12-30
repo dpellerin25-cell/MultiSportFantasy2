@@ -69,9 +69,27 @@ try{
  await cmd('resume');assert.equal(await tick(),0);
  await config(admin,true);
  const before=await rev();
+ const measure=process.argv.includes('--egress');
+ const samples=[];
+ const sync=(s,user=admin)=>rpc(user,'select public.draft_sync($1,$2,$3,$4,$5) r',
+   [id,s?.revision??null,s?.current_pick_number??null,s?.viewer_owner_id??null,s?.viewer_is_commissioner??null]);
+ const size=x=>Buffer.byteLength(JSON.stringify(x));
+ const merge=measure?(await import('../../web/src/lib/draft-sync.ts')).mergeDraftUpdate:null;
+ if(measure){
+   const start=await sync(null);
+   assert.equal(start.picks.length,880);
+   assert.equal((await sync(start,users[1])).queue_version,1);
+   assert.equal((await sync(start,users[1])).viewer_is_commissioner,false);
+   await assert.rejects(sync(start,uuid()),/access denied/i);
+   await db.exec('set role anon');
+   try{await assert.rejects(q('select public.draft_sync($1,null,null,null,null)',[id]),/permission denied/i);}
+   finally{await db.exec('reset role');}
+ }
  console.log('PASS queue privacy, stale writes, targets, pause and manual takeover');
  const taken=new Set([first]);
  for(let i=1;i<880;i++){
+  if(i%40===0)await db.exec('analyze draft.draft_selections; analyze draft.draft_picks; analyze backup.draft_checkpoints;');
+  const prior=measure && (i===1 || i%55===0 || i===879)?await sync(null):null;
   if(i%110===0)console.log('Completed',i/11,'rounds');
   const slot=slots[i],owner=owners.indexOf(slot.current_owner_id);
   if(owner===1){
@@ -89,6 +107,22 @@ try{
    await cmd('pick',{pick_id:slot.id,player_id:player.id},users[owner]);
    taken.add(player.id);
   }
+  if(prior){
+   const update=await sync(prior), full=await sync(null);
+   assert.equal(update.sync,i===879?undefined:'turn');
+   assert.deepEqual(merge(prior,update),{...full,server_time:update.server_time});
+   const ping=await sync(full);
+   assert.equal(ping.sync,'clock');
+   assert.deepEqual(merge(full,ping),{...full,server_time:ping.server_time});
+   if(i===1){
+    const missed=await sync({...prior,revision:prior.revision-1});
+    assert.equal(missed.picks.length,880);
+    const page=await rpc(admin,"select public.draft_available_players($1,null,'',null,30,null) r",[id]);
+    console.log('30-player page bytes',size(page),'initial board bytes',size(prior));
+   }
+   const {queue_version,...legacy}=full;
+   samples.push({pick:i+1,board:size(legacy),sync:size(update),clock:size(ping)});
+  }
  }
  assert.equal(taken.size,880);
  const board=await rpc(admin,'select public.draft_state($1) r',[id]);
@@ -102,6 +136,30 @@ try{
  assert.equal(backups.length,81);
  assert.equal((await q("select jsonb_array_length(payload->'draft_selections') n from backup.draft_checkpoints where terminal"))[0].n,880);
  assert.equal(new Set(backups.flatMap(b=>b.completed_rounds)).size,80);
+ if(measure){
+   console.table(samples);
+   const mean=k=>samples.reduce((a,r)=>a+r[k],0)/samples.length;
+   const turns=samples.slice(0,-1);
+   const avgTurn=turns.reduce((a,r)=>a+r.sync,0)/turns.length;
+   console.log('Estimated board response bytes, 11 clients / six hours / 15s polls',{
+    baseline:Math.round(11*(881+1440)*mean('board')),
+    optimized:Math.round(11*(samples[0].board+879*avgTurn+samples.at(-1).sync+1440*mean('clock')))
+   });
+   const sizes=(await q('select octet_length(payload::text) n from backup.draft_checkpoints order by revision')).map(r=>r.n);
+   // Uniform 4.5-minute rounds, first scheduled check at start, then every 5 minutes.
+   // Only the checkpoint payload portion of each full database dump is modeled.
+   for(const batch of [false,true]){
+    let last=-1,exports=0,bytes=0;
+    for(let minute=0;minute<=360;minute+=5){
+     const round=Math.floor(minute/4.5);
+     if(round===last)continue;
+     if(batch && last>=0 && round<80 && round-last<5 && minute-(last+1)*4.5<20)continue;
+     bytes+=sizes.slice(0,round+1).reduce((a,b)=>a+b,0);
+     exports++;last=round;
+    }
+    console.log('Checkpoint payload bytes in repeated dumps',{batch,exports,bytes});
+   }
+ }
  console.log('PASS',board.status,'880 unique picks, 800 manual, 80 automatic, queue priority, sport targets, history,',backups.length,'checkpoints including terminal');
 }catch(e){console.error(e.message,e.where,e.stack?.split('\n').slice(-3));process.exitCode=1;}finally{await db.close();}
 

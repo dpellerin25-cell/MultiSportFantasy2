@@ -16,6 +16,7 @@ import {
 } from "@/lib/draft-model";
 
 import DraftViews from "./DraftViews";
+import { mergeDraftUpdate } from "@/lib/draft-sync";
 import { useDraftQueue, AutodraftControls } from "./Autodraft";
 import CommissionerControls from "./CommissionerControls";
 
@@ -212,7 +213,8 @@ function AuthenticatedRoom({
     [error, setError] = useState(""),
     [connection, setConnection] = useState("Connecting"),
     [fresh, setFresh] = useState(false);
-  const queue = useDraftQueue(client, state);
+  const [queueRefresh, setQueueRefresh] = useState(0);
+  const queue = useDraftQueue(client, state, queueRefresh);
   const [clock, setClock] = useState(0),
     anchor = useRef({ server: 0, local: 0 });
   const [query, setQuery] = useState(""),
@@ -237,17 +239,45 @@ function AuthenticatedRoom({
     let alive = true,
       running = false,
       dirty = false;
-    async function load() {
+    let cached: DraftState | null = null;
+    let reset = false, legacy = false;
+    async function load(full = false) {
+      reset ||= full;
       dirty = true;
       if (running) return;
       running = true;
       try {
         while (dirty && alive) {
           dirty = false;
-          const { data, error } = await client.rpc("draft_state", { target });
+          const prior: DraftState | null = reset ? null : cached;
+          reset = false;
+          let s: DraftState | null = null;
+          if (!legacy) {
+            const { data, error } = await client.rpc("draft_sync", {
+              target,
+              known_revision: prior?.revision ?? null,
+              previous_turn: prior?.status === "running" ? prior.current_pick_number : null,
+              previous_owner: prior?.viewer_owner_id ?? null,
+              was_commissioner: prior?.viewer_is_commissioner ?? null,
+            });
+            if (!alive) return;
+            // During a rolling deployment an older database only has draft_state.
+            if (error?.code === "PGRST202") legacy = true;
+            else if (error) throw error;
+            else s = mergeDraftUpdate(prior, data);
+          }
+          if (!s) {
+            const { data, error } = await client.rpc("draft_state", { target });
+            if (error) throw error;
+            s = data as DraftState;
+          }
           if (!alive) return;
-          if (error) throw error;
-          const s = data as DraftState;
+          // A full refresh can restore a previously drafted queue entry after undo.
+          if (cached && cached.revision !== s.revision &&
+              (!prior || prior.current_pick_number === null ||
+               s.current_pick_number !== prior.current_pick_number + 1 ||
+               s.revision !== prior.revision + 1)) setQueueRefresh(n => n + 1);
+          cached = s;
           anchor.current = {
             server: Date.parse(s.server_time),
             local: performance.now(),
@@ -259,6 +289,7 @@ function AuthenticatedRoom({
         }
       } catch (e) {
         if (alive) {
+          cached = null;
           setFresh(false);
           setState(null);
           setPlayers([]);
@@ -270,6 +301,7 @@ function AuthenticatedRoom({
     }
     refresh.current = () => void load();
     void load();
+    let subscribed = false;
     const ch = client
       .channel(`draft-ui:${target}`)
       .on(
@@ -290,7 +322,10 @@ function AuthenticatedRoom({
         setConnection(
           status === "SUBSCRIBED" ? "Live" : "Reconnecting · periodic refresh",
         );
-        if (status === "SUBSCRIBED") void load();
+        if (status === "SUBSCRIBED") {
+          void load(subscribed);
+          subscribed = true;
+        }
         else setFresh(false);
       });
     const poll = setInterval(() => void load(), 15000),

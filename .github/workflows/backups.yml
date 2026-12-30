@@ -22,6 +22,8 @@ jobs:
     timeout-minutes: 45
     env:
       BACKUP_PROJECT_CONFIRM: ${{ vars.BACKUP_PROJECT_CONFIRM }}
+      # Manual runs always flush pending checkpoints.
+      BATCH_DRAFT_UPLOADS: ${{ github.event_name == 'schedule' && vars.BATCH_DRAFT_UPLOADS == 'true' }}
       TRADE_ROSTER_PROJECT_REF: ${{ vars.TRADE_ROSTER_PROJECT_REF }}
       TRADE_ROSTER_DATABASE_URL: ${{ secrets.TRADE_ROSTER_DATABASE_URL }}
       TRADE_ROSTER_CA_CERT: ${{ secrets.TRADE_ROSTER_CA_CERT }}
