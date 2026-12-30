@@ -36,6 +36,17 @@ export async function exportDatabase(db,config,dir){
  }catch(e){await db.query('rollback');throw e;}
 }
 
+// Every checkpoint is still captured in Postgres. Only coalesce scheduled
+// full exports during a running draft, never manual flushes or terminal runs.
+export async function draftUploadDue(db,batch){
+ const {rows:[pending]}=await db.query(`select count(*)::int as n,
+    bool_or(c.terminal or d.status <> 'running' or c.completed_rounds = '[]'::jsonb
+      or c.created_at <= clock_timestamp()-interval '20 minutes') as urgent
+    from backup.draft_checkpoints c join draft.drafts d on d.id=c.draft_id
+    where not exists(select 1 from backup.receipts r where r.checkpoint_id=c.id)`);
+ return {pending:pending.n,due:pending.n>0 && (!batch || pending.urgent || pending.n>=5)};
+}
+
 export async function runExport(args,env=process.env){
  const [mode,output,...extra]=args;
  assert.ok(!extra.length&&['--preview','--daily','--manual','--drafts','--local'].includes(mode));
@@ -53,7 +64,10 @@ export async function runExport(args,env=process.env){
     pending_checkpoints:(await db.query('select count(*)::int n from backup.draft_checkpoints c where not exists(select 1 from backup.receipts r where r.checkpoint_id=c.id)')).rows[0].n};
    await db.query('rollback');return result;
   }
-  if(mode==='--drafts'&&!(await db.query('select 1 from backup.draft_checkpoints c where not exists(select 1 from backup.receipts r where r.checkpoint_id=c.id) limit 1')).rows.length)return {uploaded:0,pending:0};
+  if(mode==='--drafts'){
+   const {pending,due}=await draftUploadDue(db,env.BATCH_DRAFT_UPLOADS==='true');
+   if(!due)return {uploaded:0,pending};
+  }
   const key=keyFrom(env.BACKUP_ENCRYPTION_KEY);dir=await mkdtemp(join(tmpdir(),'pentagon-backup-'));
   const bundle=await exportDatabase(db,config,dir),bytes=encryptBundle(bundle,key);
   const file=join(dir,'export.pcbackup');await writeFile(file,bytes,{mode:0o600});

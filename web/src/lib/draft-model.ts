@@ -25,6 +25,7 @@ export type Pick = {
   player_name: string | null;
 };
 export type DraftState = {
+  queue_version?: number;
   kind?: string;
   autodraft?: { owner_id: string; enabled: boolean; targets: Record<string, number> }[];
   rules: { sport: string; minimum: number; maximum: number | null }[];
