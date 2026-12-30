@@ -122,13 +122,15 @@ export function TurnAlerts({info,audio,name,rounds,status}:{info:Info;audio:Retu
       <div className="pc-summary">
         <div><b>{current?name:"Round — / "+rounds}</b>{info.nextLabel && <div>{info.nextLabel}</div>}</div>
         <div className="pc-audio">
-          <div className="flex items-center gap-3 text-sm">
-            <strong role="status">Sound {prefs.on ? "on" : "off"}</strong>
-            <button type="button" className="rounded-lg bg-blue-800 px-4 py-2 font-semibold text-white"
-              aria-label={prefs.on ? "Turn sound off" : "Turn sound on"}
-              onClick={()=>save(!prefs.on,prefs.volume)}>
-              Sound {prefs.on ? "off" : "on"}
-            </button>
+          <div role="group" aria-label="Draft sound" className="flex gap-1 rounded-xl bg-blue-50 p-1 text-sm">
+            {[true,false].map(on=>(
+              <button key={String(on)} type="button" aria-pressed={prefs.on===on}
+                className={`rounded-lg px-3 py-2 font-semibold ${prefs.on===on
+                  ? "bg-blue-800 text-white shadow-sm" : "text-blue-900 hover:bg-blue-100"}`}
+                onClick={()=>save(on,prefs.volume)}>
+                {on ? "Sound on" : "Sound off"}
+              </button>
+            ))}
           </div>
           <label>Volume <input type="range" min="0" max="100" value={prefs.volume} onChange={e=>save(prefs.on,Number(e.target.value))}/> {prefs.volume}%</label>
           <button type="button" onClick={()=>audio.test("turn")}>Test sound</button>
