@@ -6,7 +6,7 @@ export function audioPreferences(raw: string | null = null): {on:boolean;volume:
     if (typeof saved?.on === "boolean" && Number.isInteger(saved.volume) && saved.volume >= 0 && saved.volume <= 100)
       return {on:saved.on,volume:saved.volume};
   } catch { /* Use defaults for malformed preferences. */ }
-  return {on:true,volume:45};
+  return {on:true,volume:100};
 }
 
 export function timeLabel(seconds: number | null) {
