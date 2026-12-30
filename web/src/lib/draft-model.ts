@@ -9,6 +9,7 @@ export type Player = {
   availability_status: string;
 };
 export type Pick = {
+  automatic?: boolean;
   is_prospect?: boolean;
   selection_id: string | null;
   skipped_at: string | null;
@@ -24,6 +25,8 @@ export type Pick = {
   player_name: string | null;
 };
 export type DraftState = {
+  kind?: string;
+  autodraft?: { owner_id: string; enabled: boolean; targets: Record<string, number> }[];
   rules: { sport: string; minimum: number; maximum: number | null }[];
   draft_id: string;
   name: string;

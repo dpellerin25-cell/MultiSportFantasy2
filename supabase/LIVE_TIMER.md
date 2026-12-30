@@ -1,7 +1,8 @@
 # Real-time revision signals and database timer
 
-Implementation is local only. Nothing has been applied or scheduled on Supabase.
-The existing startup rehearsal remains unstarted. Website pages are untouched.
+For startup drafts with migration `202612280001_startup_autodraft.sql`, the
+same timer also processes enabled owners before the deadline. See
+[Startup autodraft](AUTODRAFT.md). Ordinary manual turns retain the expiry behavior below.
 
 ## Architecture
 

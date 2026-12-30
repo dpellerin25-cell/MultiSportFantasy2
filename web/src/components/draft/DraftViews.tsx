@@ -94,6 +94,7 @@ export default function DraftViews({
                   </span>
                 </div>
                 <p className="mt-1 text-sm">
+                  {p.automatic && <span className="mr-1 rounded bg-blue-100 px-1 font-semibold text-blue-900">Auto</span>}
                   {p.is_prospect && <span className="mr-1 rounded bg-amber-100 px-1">Prospect</span>}
                   {isPreview ? "Awaiting draft start" : p.player_name ??
                     (p.skipped_at
