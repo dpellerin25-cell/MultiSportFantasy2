@@ -1,0 +1,27 @@
+.pc-clock,.pc-summary,.pc-audio,.pc-confirm{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.pc-clock{position:sticky;top:0;z-index:20;background:#193981;color:white;padding:12px 20px;border-radius:16px 16px 0 0;box-shadow:0 3px 10px #122e5619}
+.pc-clock[data-tone=green]{background:#006448}
+.pc-clock[data-tone=purple]{background:#6436a1}
+.pc-clock[data-tone=yellow]{background:#ffdb68;color:#402c00}
+.pc-clock[data-tone=orange]{background:#ad4109}
+.pc-clock[data-tone=red]{background:#ad172c}
+.pc-clock[data-tone=gray]{background:#475569}
+.pc-clock strong{font-size:clamp(17px,2vw,24px);line-height:1.2;display:block}
+.pc-meta{font-size:13px;margin-top:4px}
+.pc-time{font:700 clamp(25px,4vw,40px) monospace;padding:5px 8px;border-radius:10px;white-space:nowrap}
+@media(prefers-reduced-motion:no-preference){.pc-clock[data-tone=red] .pc-time{animation:pc-ring 1s ease-in-out infinite alternate}}
+@keyframes pc-ring{from{box-shadow:0 0 0 2px #ffffff40}to{box-shadow:0 0 0 3px white}}
+.pc-strip{background:white;color:#152e58;border:1px solid #d4e4fa;border-radius:0 0 16px 16px;padding:12px 16px;margin-bottom:16px;font-size:14px}
+.pc-summary,.pc-audio{flex-wrap:wrap}
+.pc-audio{gap:8px;font-size:13px}
+.pc-audio button{background:#edf3ff;color:#163a99;padding:9px 11px;border-radius:9px;font-weight:600;cursor:pointer}
+.pc-audio button[aria-pressed=true]{background:#1d48bd;color:white}
+.pc-audio input{width:80px;vertical-align:middle;accent-color:#1847c6}
+.pc-next{padding:0;margin:12px 0 0;list-style:none;display:flex;gap:6px;overflow:auto}
+.pc-next li{flex:1 0 105px;background:#f2f6fd;border-radius:9px;padding:8px 10px}
+.pc-next li[data-now=true]{background:#dae9ff;color:#173a97}
+.pc-next span{display:block;text-transform:uppercase;font-size:10px;font-weight:700;letter-spacing:.06em}
+.pc-confirm{margin-top:14px;background:#edf4ff;color:#193981;border-radius:10px;padding:10px 14px}
+.pc-confirm strong{font:700 22px monospace}
+.pc-confirm[data-urgent=true]{background:#ffe5e9;color:#a11229}
+@media(max-width:600px){.pc-clock{padding:10px;gap:4px}.pc-meta{font-size:12px}.pc-strip{padding:10px}.pc-audio input{width:54px}.pc-audio{gap:5px}.pc-audio button{padding:9px 6px}}
