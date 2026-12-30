@@ -4,6 +4,8 @@ import {randomUUID} from 'node:crypto';
 import pg from 'pg';
 import {createClient} from '@supabase/supabase-js';
 import {PROJECT,connectionConfig} from './hosted-validation.mjs';
+import {verifyTimeoutTurn} from './timeout-turn.mjs';
+const timeoutMode=process.argv[2]==='--timeout';
 
 const source='9a7fe493-18e6-4283-90dd-71ca4639a2de';
 const target=randomUUID(), label='Disposable autodraft rehearsal '+target;
@@ -23,7 +25,7 @@ const enable=async team=>rpc('configure_autodraft',{team,turn_on:true,expected_r
   goals:{NFL:16,MLB:23,NBA:14,EPL:17,PGA:10}});
 async function checkTurn(index,team,expected){
   stage='timer selection '+(index+1);
-  const end=Date.now()+35000;
+  const end=Date.now()+(timeoutMode?95000:35000);
   while(Date.now()<end){
     await sleep(750);
     const [row]=await sql('select revision,current_pick_number from draft.drafts where id=$1',[target]);
@@ -48,6 +50,7 @@ async function cancel(){
   console.log('Cancelled rehearsal',target);
 }
 try{
+  assert.equal(process.argv.length,timeoutMode?3:2);
   assert.equal(env.DRAFT_TEST_CONFIRM,PROJECT);
   assert.notEqual(target,source);
   for(const key of ['DRAFT_TEST_PUBLISHABLE_KEY','DRAFT_TEST_DOUG_EMAIL','DRAFT_TEST_DOUG_PASSWORD'])assert.ok(env[key]?.trim(),key);
@@ -56,6 +59,7 @@ try{
   stage='preflight';
   const before=await snapshot();
   assert.equal(before.status,'setup');
+  if(timeoutMode)assert.ok((await sql("select to_regprocedure('draft.place_auto_pick(draft.draft_picks)') as installed"))[0].installed);
   assert.equal((await sql("select 1 from cron.job where jobname='multisport-draft-expiry' and schedule='5 seconds' and active and command like '%draft.expire_due_picks(50)%'")).length,1);
   assert.equal((await sql("select 1 from draft.drafts where status='running' or (name like 'Disposable autodraft rehearsal %' and status in ('setup','paused'))")).length,0);
   stage='Doug login';
@@ -74,7 +78,9 @@ try{
   await sql('insert into draft.draft_pool_players(draft_id,import_id,player_id,sport,name,position,professional_team,availability,eligible) select $1,import_id,player_id,sport,name,position,professional_team,availability,true from draft.draft_pool_players where draft_id=$2 and eligible and prospect_catalog_id is null',[target,source]);
   await db.query('commit');created=true;
   stage='fixture setup';
-  await command('set_order',{owners:owners.map(o=>o.id)});
+  const order=owners.map(o=>o.id);
+  if(timeoutMode)order.push(order.shift());
+  await command('set_order',{owners:order});
   const [{player_id}]=await sql("select player_id from draft.draft_pool_players where draft_id=$1 and sport='NFL' order by name,player_id limit 1",[target]);
   await rpc('my_draft_queue',{ids:[player_id],expected_version:0});
   stage='Realtime subscription';
@@ -83,6 +89,16 @@ try{
     const timeout=setTimeout(()=>reject(Error('Subscription timeout')),15000);
     channel.subscribe(status=>{if(status==='SUBSCRIBED'){clearTimeout(timeout);resolve();}});
   });
+  if(timeoutMode){
+    stage='timeout setup';
+    const players=(await sql("select player_id from draft.draft_pool_players where draft_id=$1 and sport='NBA' order by player_id limit 11",[target])).map(p=>p.player_id);
+    await command('start');
+    await verifyTimeoutTurn({state,command,team:owners[0].id,queued:player_id,players,checkTurn,sleep});
+    await command('pause');
+    stage='timeout history';
+    const history=await sql("select s.method from draft.draft_selections s join draft.draft_picks p on p.id=s.pick_id where s.draft_id=$1 and p.overall_pick_number in (11,12) and s.voided_at is null order by p.overall_pick_number",[target]);
+    assert.deepEqual(history.map(r=>r.method),['automatic','owner']);
+  }else{
   stage='pause protection';
   await command('start');await command('pause');
   await enable(owners[0].id);
@@ -100,11 +116,13 @@ try{
   await command('pause');
   await rpc('configure_autodraft',{team:owners[0].id,turn_on:false,goals:null,expected_revision:(await state()).revision});
   assert.ok(!(await state()).autodraft.find(a=>a.owner_id===owners[0].id).enabled);
-  assert.equal((await sql("select 1 from draft.draft_events where draft_id=$1 and event_type='selection' and payload->'selection'->>'method'='automatic'",[target])).length,2);
+  }
+  assert.equal((await sql("select 1 from draft.draft_events where draft_id=$1 and event_type='selection' and payload->'selection'->>'method'='automatic'",[target])).length,timeoutMode?1:2);
   await cancel();
   stage='backup checkpoints and startup protection';
   const checkpoints=await sql("select terminal,jsonb_array_length(payload->'draft_selections') as picks from backup.draft_checkpoints where draft_id=$1 order by revision",[target]);
-  assert.equal(checkpoints.at(-1)?.terminal,true);assert.equal(checkpoints.at(-1).picks,2);
+  assert.equal(checkpoints.at(-1)?.terminal,true);assert.equal(checkpoints.at(-1).picks,timeoutMode?12:2);
+  if(timeoutMode)assert.ok(checkpoints.some(c=>!c.terminal && c.picks===11));
   assert.deepEqual(await snapshot(),before);
   console.log('PASS manual takeover, history, unchanged startup revision and',checkpoints.length,'database checkpoints');
   console.log('Check R2 receipts separately for',target);
