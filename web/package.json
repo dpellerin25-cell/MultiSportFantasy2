@@ -7,7 +7,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "test:draft": "node --test tests/draft.test.mjs",
+    "test:draft": "node --test tests/draft.test.mjs tests/turn-alerts.test.mjs",
     "test:trades": "node tests/trades.test.mjs",
     "test:league-settings": "node tests/league-settings.test.mjs"
   },

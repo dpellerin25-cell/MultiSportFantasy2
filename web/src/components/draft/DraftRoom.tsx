@@ -6,7 +6,6 @@ import {
 } from "@supabase/supabase-js";
 import {leagueSettingsClient} from "@/lib/league-settings-client";
 import {
-  currentPick,
   draftConfig,
   mayPick,
   pickCommand,
@@ -16,6 +15,8 @@ import {
 } from "@/lib/draft-model";
 
 import DraftViews from "./DraftViews";
+import {turnInfo} from "@/lib/turn-alerts";
+import {TurnAlerts,ConfirmTime,useTurnAudio} from "./TurnAlerts";
 import { mergeDraftUpdate } from "@/lib/draft-sync";
 import { useDraftQueue, AutodraftControls } from "./Autodraft";
 import CommissionerControls from "./CommissionerControls";
@@ -395,9 +396,7 @@ function AuthenticatedRoom({
       clearTimeout(start);
     };
   }, [client, target, sport, search, cursor, revision, position]);
-  const pick = state ? currentPick(state) : undefined,
-    owner = state?.participants.find((p) => p.owner_id === pick?.owner_id),
-    viewer = state?.participants.find(
+  const viewer = state?.participants.find(
       (p) => p.owner_id === state.viewer_owner_id,
     );
   const allowed = !!state && fresh && mayPick(state, clock);
@@ -407,6 +406,8 @@ function AuthenticatedRoom({
       : state?.deadline_at
         ? Math.max(0, Math.ceil((Date.parse(state.deadline_at) - clock) / 1000))
         : null;
+  const info = state ? turnInfo(state,seconds,fresh) : null;
+  const audio = useTurnAudio(info);
   async function submit() {
     if (!state || !selected || !planned || submitting.current) return;
     if (!pending && (!allowed || planned.expected_revision !== state.revision))
@@ -480,57 +481,7 @@ function AuthenticatedRoom({
               {connection}
             </p>
           </div>
-          <section
-            aria-labelledby="clock-title"
-            className="mb-4 rounded-2xl bg-blue-900 p-4 text-white shadow-sm"
-          >
-            <div className="flex flex-wrap justify-between gap-4">
-              <div>
-                <p className="text-sm font-semibold uppercase tracking-wider text-blue-200">
-                  On the Clock · {state.status.replaceAll("_", " ")}
-                </p>
-                <h2 id="clock-title" className="mt-2 text-2xl font-bold">
-                  {state.name}
-                </h2>
-                <p className="mt-3 text-lg">
-                  {state.status === "setup"
-                    ? "Waiting for the commissioner to start"
-                    : (owner?.display_name ?? "No owner on the clock")}
-                </p>
-              </div>
-              <div className="text-right">
-                <p className="text-sm text-blue-200">
-                  {state.status === "paused"
-                    ? "Time remaining · Paused"
-                    : "Time remaining"}
-                </p>
-                <p className="mt-1 font-mono text-4xl font-bold tabular-nums">
-                  {seconds === null
-                    ? "—"
-                    : `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`}
-                </p>
-              </div>
-            </div>
-            <div className="mt-3 flex flex-wrap gap-x-6 gap-y-2 border-t border-blue-700 pt-2 text-sm">
-              <span>
-                Round <strong>{pick?.round ?? "—"}</strong> / {state.rounds}
-              </span>
-              <span>
-                Overall pick <strong>{state.current_pick_number ?? "—"}</strong>
-              </span>
-              <span>
-                {allowed
-                  ? state.autodraft?.some(a => a.enabled && a.owner_id === state.viewer_owner_id)
-                    ? "Your turn · Automatic pick pending"
-                    : "Your turn — choose a player"
-                  : state.status === "running" && seconds === 0
-                    ? state.kind === "startup" ? "Time expired · Automatic pick pending" : "Deadline reached — waiting for the league timer"
-                    : state.status === "paused"
-                      ? "Draft paused"
-                      : "Selections open only on your turn"}
-              </span>
-            </div>
-          </section>
+          {info && <TurnAlerts info={info} name={state.name} status={state.status} rounds={state.rounds} audio={audio}/>}
           {notice && (
             <p
               role="status"
@@ -744,6 +695,8 @@ function AuthenticatedRoom({
             <h2 id="confirm-title" className="text-xl font-bold">
               Confirm your pick
             </h2>
+            {state && planned?.args.pick_id===info?.current?.pick_id &&
+              <ConfirmTime seconds={seconds} paused={state.status==="paused"}/>}
             <p className="mt-3">
               Draft <strong>{selected.player_name}</strong>?
             </p>
