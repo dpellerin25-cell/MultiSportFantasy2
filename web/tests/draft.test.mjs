@@ -174,7 +174,9 @@ test("test-only public configuration rejects absent, secret and production setti
 test("pick affordance follows server status, mapped owner and deadline", () => {
   const now = Date.parse("2026-09-28T12:00:00Z");
   assert.equal(mayPick(state, now), true);
+  assert.equal(mayPick({...state, autodraft:[{owner_id:"other",enabled:true}]},now),true);
   for (const patch of [
+    { autodraft: [{owner_id:state.viewer_owner_id,enabled:true}] },
     { status: "paused" },
     { status: "setup" },
     { viewer_owner_id: "other" },

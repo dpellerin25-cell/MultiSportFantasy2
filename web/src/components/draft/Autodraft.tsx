@@ -2,12 +2,12 @@
 
 import { useEffect, useState } from "react";
 import type { SupabaseClient } from "@supabase/supabase-js";
-import type { DraftState } from "@/lib/draft-model";
+import type { DraftCandidate, DraftState } from "@/lib/draft-model";
 
 type Queue = {
   owner_id: string;
   version: number;
-  players: { player_id: string; player_name: string; sport: string; position: string | null }[];
+  players: DraftCandidate[];
 };
 const defaults: Record<string, number> = { NFL: 16, MLB: 23, NBA: 14, EPL: 17, PGA: 10 };
 const action = "rounded-lg bg-blue-50 px-3 py-2 font-semibold text-blue-900 disabled:opacity-40";
@@ -62,11 +62,13 @@ type Props = {
   state: DraftState;
   client: SupabaseClient;
   queue: ReturnType<typeof useDraftQueue>;
+  canSelect: boolean;
+  onSelect: (player: DraftCandidate) => void;
   fresh: boolean;
   refresh: () => void;
 };
 
-export function AutodraftControls({state,client,queue,fresh,refresh}: Props) {
+export function AutodraftControls({state,client,queue,fresh,refresh,canSelect,onSelect}: Props) {
   const [selected, setSelected] = useState("");
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
@@ -110,7 +112,11 @@ export function AutodraftControls({state,client,queue,fresh,refresh}: Props) {
         <button className={action} onClick={queue.reload}>Refresh queue</button>
         <ol className="max-h-72 divide-y divide-blue-100 overflow-auto">
           {queue.players.map((p,i) => <li key={p.player_id} className="flex flex-wrap items-center gap-2 py-2">
-            <span className="mr-auto">{i+1}. {p.player_name} · {p.sport} {p.position}</span>
+            <div className="mr-auto flex max-w-full items-center gap-2">
+              <span>{i+1}. {p.player_name} · {p.sport}{p.position && " · "+p.position}</span>
+              <button type="button" className={primary} disabled={locked || busy || !canSelect}
+                aria-label={`Select ${p.player_name} from queue`} onClick={() => onSelect(p)}>Select</button>
+            </div>
             <button className={action} disabled={locked || !i} onClick={() => move(i,0)}>Top</button>
             <button className={action} disabled={locked || !i} onClick={() => move(i,i-1)}>Up</button>
             <button className={action} disabled={locked || i===queue.ids.length-1} onClick={() => move(i,i+1)}>Down</button>

@@ -9,6 +9,7 @@ import {
   draftConfig,
   mayPick,
   pickCommand,
+  type DraftCandidate,
   type DraftState,
   type Player,
   type PickCommand,
@@ -229,7 +230,7 @@ function AuthenticatedRoom({
     [next, setNext] = useState<string | null>(null),
     [loading, setLoading] = useState(true),
     [playerError, setPlayerError] = useState("");
-  const [selected, setSelected] = useState<Player | null>(null),
+  const [selected, setSelected] = useState<DraftCandidate | null>(null),
     [planned, setPlanned] = useState<PickCommand | null>(null),
     [pending, setPending] = useState<PickCommand | null>(null),
     [busy, setBusy] = useState(false),
@@ -400,6 +401,13 @@ function AuthenticatedRoom({
       (p) => p.owner_id === state.viewer_owner_id,
     );
   const allowed = !!state && fresh && mayPick(state, clock);
+  const canSelect = allowed && !busy && !pending;
+  function selectPlayer(player: DraftCandidate) {
+    if (!state || !canSelect) return;
+    setSelected(player);
+    setPlanned(pickCommand(state, player, crypto.randomUUID()));
+    setNotice("");
+  }
   const seconds =
     state?.status === "paused"
       ? Math.ceil(state.paused_remaining_seconds ?? 0)
@@ -491,6 +499,7 @@ function AuthenticatedRoom({
             </p>
           )}
           {queue.active && <AutodraftControls state={state} client={client} queue={queue}
+            canSelect={canSelect} onSelect={selectPlayer}
             fresh={fresh && !busy && !pending} refresh={() => refresh.current()} />}
           <div className="grid items-stretch gap-4 xl:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)_minmax(0,1fr)]">
             <DraftViews
@@ -626,14 +635,8 @@ function AuthenticatedRoom({
                           <div className="flex shrink-0 flex-col gap-1">
                           <button
                             className={button}
-                            disabled={!allowed || busy || !!pending}
-                            onClick={() => {
-                              setSelected(p);
-                              setPlanned(
-                                pickCommand(state, p, crypto.randomUUID()),
-                              );
-                              setNotice("");
-                            }}
+                            disabled={!canSelect}
+                            onClick={() => selectPlayer(p)}
                           >
                             Select
                             <span className="sr-only"> {p.player_name}</span>
