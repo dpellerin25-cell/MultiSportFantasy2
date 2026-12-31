@@ -1,10 +1,12 @@
-export type Player = {
-  is_prospect?: boolean;
-  source_rank?: number | null;
+export type DraftCandidate = {
   player_id: string;
   player_name: string;
   sport: string;
   position: string | null;
+};
+export type Player = DraftCandidate & {
+  is_prospect?: boolean;
+  source_rank?: number | null;
   professional_team: string | null;
   availability_status: string;
 };
@@ -109,13 +111,14 @@ export function mayPick(s: DraftState, estimatedServerTime: number) {
     s.status === "running" &&
     !!s.viewer_owner_id &&
     currentPick(s)?.owner_id === s.viewer_owner_id &&
+    !s.autodraft?.some(a => a.owner_id === s.viewer_owner_id && a.enabled) &&
     !!s.deadline_at &&
     Date.parse(s.deadline_at) > estimatedServerTime
   );
 }
 export function pickCommand(
   s: DraftState,
-  p: Player,
+  p: DraftCandidate,
   requestId: string,
 ): PickCommand {
   const pick = currentPick(s);
