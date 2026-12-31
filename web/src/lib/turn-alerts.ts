@@ -77,10 +77,38 @@ export function cueFor(info: ReturnType<typeof turnInfo>, heard: Set<string>): C
   return manual ? once("turn","turn") : null;
 }
 
-export const clipNames = ["start","pause","resume","turn","deck","warning","tick","saved","timeout"] as const;
+export const clipNames = ["start","pause","resume","turn","deck","warning","tick","saved","timeout","nice","cough","halfway","finale"] as const;
 export type Clip = typeof clipNames[number];
 
 type Info = ReturnType<typeof turnInfo>;
+export type Milestone = "nice"|"cough"|"halfway"|"finale";
+
+export function milestoneFor(before:Info|null, now:Info|null):Milestone|null {
+  if (!before?.current || before.state.kind!=="startup" || !now ||
+      !["running","completed"].includes(now.status) || !selectionCue(before,now)) return null;
+  const confirmed=before.current.pick_number;
+  if (confirmed===440) return "halfway";
+  if (confirmed===880) return "finale";
+  // The previous pick's confirmation opens this turn. Personal alerts go first.
+  const opening=now.current?.pick_number;
+  if (now.status==="running" && opening && opening>confirmed) {
+    if (opening<=869 && opening%100===69) return "nice";
+    if (opening===420) return "cough";
+  }
+  return null;
+}
+
+// Personal cues go first. Wait for a quiet interval before playing a milestone.
+export function nextCue(info:Info, heard:Set<string>, playing:boolean, pending:Milestone|null):Clip|null {
+  const urgent=info.seconds!==null && info.seconds<=15;
+  if (playing && !urgent) return null;
+  const cue=cueFor(info,heard);
+  if (cue) return cue;
+  if (playing || !info.fresh) return null;
+  if (info.status==="completed") return pending==="finale" ? pending : null;
+  return info.status==="running" && !urgent ? pending : null;
+}
+
 export function selectionCue(before:Info|null, now:Info|null):"saved"|"timeout"|null {
   if (!before?.fresh || !now?.fresh || !before.current ||
       before.status!=="running" || before.draftId!==now.draftId ||
