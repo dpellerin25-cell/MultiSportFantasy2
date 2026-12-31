@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {announcementFor,audioPreferences,cueFor,turnInfo,selectionCue,clipNames} from '../src/lib/turn-alerts.ts';
+import {announcementFor,audioPreferences,cueFor,turnInfo,selectionCue,clipNames,milestoneFor,nextCue} from '../src/lib/turn-alerts.ts';
 import {readFileSync} from 'node:fs';
 test('room announcements follow live transitions only, including repeated pauses',()=>{
  const states=['setup','running','running','paused','paused','running','paused','running','completed'].map(status=>at(3,60,{status,draft_id:'one'}));
@@ -37,6 +37,62 @@ const fixture={
  picks:['a','b','c','c','b','a','a','b','c'].map((owner_id,i)=>({owner_id,pick_number:i+1,pick_id:String(i+1)}))
 };
 const at=(pick,seconds=60,extra={},fresh=true)=>turnInfo({...fixture,current_pick_number:pick,...extra},seconds,fresh);
+function milestonePair(n,viewer_owner_id='b',automatic=false){
+ const pick={pick_id:String(n),pick_number:n,owner_id:'a'};
+ const state={...fixture,draft_id:'draft',viewer_owner_id,current_pick_number:n,picks:[pick],
+   deadline_at:'2027-01-01T17:01:00Z'};
+ const picks=Array(n).fill({...pick,selection_id:'past'});
+ picks[n-1]={...pick,selection_id:'new',automatic,selected_at:'2027-01-01T17:01:02Z'};
+ if(n<880)picks.push({owner_id:'b',pick_id:String(n+1),pick_number:n+1});
+ return [turnInfo(state,1,true),turnInfo({...state,picks,status:n===880?'completed':'running',
+   current_pick_number:n===880?null:n+1},n===880?null:60,true)];
+}
+test('all 880 startup slots trigger exactly the twelve requested milestones for every viewer',()=>{
+ // Keys are the picks just confirmed, advancing the clock to the next slot.
+ const targets=new Map([[419,'cough'],[440,'halfway'],[880,'finale']]);
+ for(const n of [69,169,269,369,469,569,669,769,869])targets.set(n-1,'nice');
+ for(let n=1;n<=880;n++){
+   for(const viewer of ['a','b','c']){
+     const [before,now]=milestonePair(n,viewer,viewer==='b');
+     assert.equal(milestoneFor(before,now),targets.get(n)??null);
+   }
+ }
+ const [before,now]=milestonePair(68);
+ assert.equal(milestoneFor(null,now),null);
+ assert.equal(milestoneFor(now,now),null);
+ assert.equal(milestoneFor(before,before),null);
+ assert.equal(milestoneFor(before,{...now,fresh:false}),null);
+ assert.equal(milestoneFor({...before,state:{...before.state,kind:'rookie'}},now),null);
+ const wav=readFileSync(new URL('../public/draft-audio/nice.wav',import.meta.url));
+ assert.equal(wav.readUInt32LE(40)/wav.readUInt32LE(28),2);
+});
+test('milestones wait for results and personal alerts, yield to countdown, and play after completion',()=>{
+ const heard=new Set();
+ const [before,now]=milestonePair(419,'b',true);
+ assert.equal(selectionCue(before,now),'timeout');
+ assert.equal(nextCue(now,heard,true,'cough'),null);
+ assert.equal(nextCue(now,heard,false,'cough'),'turn');
+ assert.equal(nextCue(now,heard,true,'cough'),null);
+ assert.equal(nextCue(now,heard,false,'cough'),'cough');
+ assert.equal(now.current.pick_number,420);
+ assert.equal(milestoneFor(before,now),'cough');
+ assert.equal(milestoneFor(...milestonePair(420)),null);
+ const [previous,niceTurn]=milestonePair(68);
+ const fresh=new Set();
+ const nice=milestoneFor(previous,niceTurn);
+ assert.equal(nextCue(niceTurn,fresh,false,nice),'turn');
+ assert.equal(nextCue(niceTurn,fresh,true,nice),null);
+ assert.equal(nextCue(niceTurn,fresh,false,nice),'nice');
+ assert.equal(milestoneFor(...milestonePair(69)),null);
+ assert.equal(nextCue(at(5),heard,false,'nice'),'deck');
+ assert.equal(nextCue(at(6,15),heard,true,null),'warning');
+ assert.equal(nextCue(at(6,10),heard,true,null),'tick');
+ assert.equal(nextCue(at(6,9,{status:'paused'}),heard,false,'nice'),null);
+ const [last,end]=milestonePair(880);
+ assert.equal(selectionCue(last,end),'saved');
+ assert.equal(nextCue(end,heard,true,'finale'),null);
+ assert.equal(nextCue(end,heard,false,'finale'),'finale');
+});
 test('personalized snake turns and upcoming five',()=>{
  assert.equal(at(3).upcoming.length,5);
  assert.equal(at(3).color,'blue');

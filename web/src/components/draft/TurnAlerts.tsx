@@ -1,6 +1,6 @@
 "use client";
 import {useCallback,useEffect,useRef,useState} from "react";
-import {announcementFor,audioPreferences,cueFor,selectionCue,clipNames,timeLabel,type Clip,type turnInfo} from "@/lib/turn-alerts";
+import {announcementFor,audioPreferences,milestoneFor,nextCue,selectionCue,clipNames,timeLabel,type Clip,type Milestone,type turnInfo} from "@/lib/turn-alerts";
 import "./turn-alerts.css";
 
 type Info=ReturnType<typeof turnInfo>;
@@ -8,6 +8,7 @@ const key="pentagon.draft.audio.v1";
 export function useTurnAudio(info:Info|null) {
   const ctx=useRef<AudioContext|null>(null);
   const previous=useRef<Info|null>(null);
+  const milestone=useRef<Milestone|null>(null);
   const clips=useRef(new Map<Clip,Promise<AudioBuffer|null>>());
   const speech=useRef<{source:AudioBufferSourceNode;gain:GainNode}|null>(null);
   const stopSpeech=useCallback(()=>{
@@ -76,19 +77,28 @@ export function useTurnAudio(info:Info|null) {
     previous.current=info;
     const audio=ctx.current;
     if(!info?.fresh || !prefs.on || !prefs.volume || blocked || audio?.state!=="running"){
+      milestone.current=null;
       stopSpeech();
       return;
     }
     const event=announcementFor(before,info) ?? selectionCue(before,info);
-    if(before?.status!==info.status || before?.draftId!==info.draftId)stopSpeech();
+    if(before?.status!==info.status || before?.draftId!==info.draftId){
+      milestone.current=null;
+      stopSpeech();
+    }
+    if(before?.current?.pick_id!==info.current?.pick_id || event){
+      milestone.current=milestoneFor(before,info);
+    }
     if(event)play(event,prefs.volume);
     // Defer nonurgent cues until the clip ends, then recheck the current turn.
     if(speech.current){
       speech.current.gain.gain.value=prefs.volume/100;
-      if(info.seconds===null || info.seconds>15)return;
     }
-    const cue=cueFor(info,heard.current);
-    if(cue)play(cue,prefs.volume);
+    const cue=nextCue(info,heard.current,!!speech.current,milestone.current);
+    if(cue){
+      if(cue===milestone.current)milestone.current=null;
+      play(cue,prefs.volume);
+    }
   },[info,prefs,blocked,play,stopSpeech]);
   function save(on:boolean,volume:number){
     setPrefs({on,volume});
